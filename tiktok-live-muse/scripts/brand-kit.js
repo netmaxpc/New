@@ -36,10 +36,14 @@ const ctaTitle = isEmail ? 'Email your song' : 'Submit your song';
 const qr = submitTarget(cfg) ? await QRCode.toDataURL(submitTarget(cfg), { margin: 1, width: 600, color: { dark: '#0b0d12', light: '#ffffff' } }) : '';
 const name = cfg.brand.showName || cfg.business.name;
 const tag = cfg.brand.tagline;
-const days = cfg.stream.days.map((d) => d.toUpperCase()).join(' & ') || 'THIS WEEK';
+const days = cfg.stream.days.map((d) => d.toUpperCase()).join(' & ');
+// No confirmed schedule -> never print a made-up day/time; show where to find him instead.
+const when = (sep) => (days ? `${days}${sep}${'${TIME}'}` : `LIVE ON TIKTOK${sep}@${cfg.tiktok.username.toUpperCase()}`);
 const [hh, mm] = cfg.stream.startTime.split(':').map(Number);
 const time = `${((hh + 11) % 12) + 1}${mm ? ':' + String(mm).padStart(2, '0') : ''}${hh < 12 ? 'AM' : 'PM'}`;
-const tz = { 'America/Chicago': 'CT', 'America/New_York': 'ET', 'America/Denver': 'MT', 'America/Los_Angeles': 'PT' }[cfg.stream.timezone] || cfg.stream.timezone;
+const TZ0 = { 'America/Chicago': 'CT', 'America/New_York': 'ET', 'America/Denver': 'MT', 'America/Los_Angeles': 'PT' }[cfg.stream.timezone] || cfg.stream.timezone;
+const tz = TZ0;
+const W = (sep) => when(sep).replace('${TIME}', `${time} ${tz}`);
 
 const T = theme === 'gold'
   ? { metal: 'linear-gradient(180deg,#fff6cf 0%,#f3cd6a 28%,#a8700f 50%,#ffe38f 62%,#b8801b 80%,#f7d877 100%)', edge: 'linear-gradient(135deg,#fff1b8,#b8861b 22%,#ffe48f 45%,#6e4a06 68%,#e9c25a 85%,#9a6d12)', ring: '0 0 0 10px #f3cd6a,0 0 0 16px #6e4a06,0 0 0 21px #e9c25a,0 0 90px rgba(242,193,78,.45)', glow: 'rgba(242,193,78,.22)', groove: ['#100d07', '#1b160c'], sub: '#e9cf8a' }
@@ -73,18 +77,18 @@ const assets = [
       <div style="position:absolute;left:60px;top:70px">${logoTag(360)}</div>
       <div style="position:absolute;left:480px;top:70px;right:60px">
         <div class="metal d" style="font-size:118px">${esc(name)}</div>
-        <div class="sub" style="font-size:30px;margin-top:14px">Live song reviews · ${esc(days)} ${esc(time)} ${esc(tz)}</div>
+        <div class="sub" style="font-size:30px;margin-top:14px">Live song reviews · ${esc(days ? W(' ') : '@' + cfg.tiktok.username.toUpperCase())}</div>
         <div class="metal b" style="font-size:48px;margin-top:22px;transform:rotate(-2deg);transform-origin:left">${esc(tag)}</div></div>`) },
   { file: 'announce-tiktok-1080x1920.png', w: 1080, h: 1920, html: base(1080, 1920, `<div class="vinyl" style="width:1600px;height:1600px;left:-260px;top:760px"></div>
       <div class="c" style="top:200px">${logoTag(380, 'margin:0 auto;display:block')}</div>
       <div class="c metal d" style="top:650px;font-size:150px">Live Song<br>Reviews</div>
-      <div class="c sub" style="top:990px;font-size:44px">${esc(days)} · ${esc(time)} ${esc(tz)}</div>
+      <div class="c sub" style="top:990px;font-size:44px">${esc(W(' · '))}</div>
       <div class="c" style="top:1100px">${ctaBox(900, 280, ctaTitle)}</div>
       <div class="c metal b" style="top:1560px;font-size:64px;transform:rotate(-3deg)">${esc(tag)}</div>`) },
   { file: 'announce-square-1080.png', w: 1080, h: 1080, html: base(1080, 1080, `<div class="vinyl" style="width:1300px;height:1300px;left:-110px;top:420px"></div>
       <div style="position:absolute;left:70px;top:70px">${logoTag(230)}</div>
       <div style="position:absolute;left:340px;top:90px"><div class="metal d" style="font-size:92px">${esc(name)}</div><div class="sub" style="font-size:30px;margin-top:10px">Live song reviews</div></div>
-      <div class="c metal d" style="top:390px;font-size:110px">${esc(days)} · ${esc(time)} ${esc(tz)}</div>
+      <div class="c metal d" style="top:390px;font-size:${days ? 110 : 84}px">${esc(W(' · '))}</div>
       <div class="c" style="top:560px">${ctaBox(900, 260, ctaTitle)}</div>
       <div class="c metal b" style="top:930px;font-size:48px;transform:rotate(-2deg)">${esc(tag)}</div>`) },
 ];

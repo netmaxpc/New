@@ -17,10 +17,7 @@
     "software": "live-studio",
     "format": "review",
     "lengthMin": 120,
-    "days": [
-      "thu",
-      "sat"
-    ],
+    "days": [],
     "startTime": "20:00",
     "timezone": "America/Chicago",
     "aiHost": false

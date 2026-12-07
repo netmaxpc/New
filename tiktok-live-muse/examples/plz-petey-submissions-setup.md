@@ -13,7 +13,7 @@
 - If he'd rather not connect Gmail: leave it blank and type each artist into the dashboard "Now reviewing" box as he goes.
 
 **Pinned LIVE comment:** `Get your song reviewed 👉 email plzplaythis@gmail.com (scan the QR) · artist, song + link 👑`
-**Day-before post:** `Live song reviews tomorrow 👑 Indie artists: email your track to plzplaythis@gmail.com (artist, song, link) and get in early. Not just a review, it's a movement.`
+**Day-before post:** `Live song reviews tomorrow [TIME] CT 👑 Indie artists: email your track to plzplaythis@gmail.com (artist, song, link) and get in early. Not just a review, it's a movement.`
 **On stream (every ~10 min):** `Want your song reviewed? Scan the QR or email plzplaythis@gmail.com: artist, song, and a link. Gifts move you up the line.`
 
 ---
@@ -21,8 +21,7 @@
 # B. Later: Nero (paid skip-the-line)
 
 Graphics: `data/brandkit/plz-petey/chrome-crown/` or `/gold/` (regenerate any time: `npm run brand-kit -- <customerId> gold`).
-**Before posting anything, confirm 2 things:** the Nero handle he actually claims, and his real stream days/time.
-The graphics currently say **nero.fan/plzpetey** and **THU & SAT 8PM CT**. If either changes, update the setup and rerun the brand kit so the QR codes and dates match.
+Graphics show **LIVE ON TIKTOK · @PLZ_PETEY** (no schedule) until his real days/time are set in the setup (Edit → Stream setup); rerun the brand kit after that and the date appears automatically.
 
 ## 1. Create the account (Clay + Petey together, his phone/email)
 1. Go to **nero.fan** → sign up as a creator/host.
@@ -64,10 +63,10 @@ The graphics currently say **nero.fan/plzpetey** and **THU & SAT 8PM CT**. If ei
 Post `announce-tiktok-1080x1920.png` to TikTok/IG Stories and `announce-square-1080.png` to the IG feed.
 
 **Day before:**
-`Live song reviews tomorrow 8PM CT 👑 Indie artists: get your track in early. Free line is open now → nero.fan/plzpetey. Not just a review, it's a movement.`
+`Live song reviews tomorrow [TIME] CT 👑 Indie artists: get your track in early. Free line is open now → nero.fan/plzpetey. Not just a review, it's a movement.`
 
 **1 hour before:**
-`1 hour. Queue's already filling up 🎧 Free line or skip → nero.fan/plzpetey. Pull up at 8 CT, PLZ ENT · Midwest.`
+`1 hour. Queue's already filling up 🎧 Free line or skip → nero.fan/plzpetey. Pull up, PLZ ENT · Midwest.`
 
 **On stream (say it every ~10 min):**
 `New in here? Want your song reviewed? Scan the QR or go to nero dot fan slash P-L-Z Petey. Free line's open; skip if you're ready to be heard now.`
