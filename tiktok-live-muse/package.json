@@ -1,0 +1,23 @@
+{
+  "name": "tiktok-live-muse",
+  "version": "1.0.0",
+  "description": "NetMaxPC LIVE Autopilot: guided setup wizard + live bot for automating TikTok LIVE with Meta Muse",
+  "type": "module",
+  "main": "src/server.js",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "bot": "node src/cli-bot.js",
+    "test": "node --test test/*.test.js",
+    "seed:plz-petey": "node scripts/seed.js examples/plz-petey.json"
+  },
+  "dependencies": {
+    "dotenv": "^16.4.5",
+    "express": "^4.21.2",
+    "tiktok-live-connector": "^2.5.0"
+  },
+  "license": "UNLICENSED",
+  "private": true
+}
