@@ -4,3 +4,4 @@ data/customers/
 data/logs/
 public/brands/*
 !public/brands/README.md
+data/brandkit/

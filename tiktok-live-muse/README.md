@@ -16,6 +16,10 @@ Logo: put it at `public/brands/plz-petey.png` (kept out of git; a chrome crown s
 
 After that, `start-windows.bat` (auto-runs at boot) is the only thing that ever runs.
 
+## Nero brand kit
+`npm run brand-kit -- <customerId> [chrome-crown|gold]` renders the Nero avatar, banner, TikTok/IG announcement graphics and QR code into `data/brandkit/<id>/` (needs Playwright; run it on your machine, not the customer's).
+PLZ Petey's full Nero setup with all the copy written: `examples/plz-petey-nero-setup.md`.
+
 ## Run it anywhere else
 ```bash
 npm install

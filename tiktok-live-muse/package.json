@@ -11,7 +11,8 @@
     "start": "node src/server.js",
     "bot": "node src/cli-bot.js",
     "test": "node --test test/*.test.js",
-    "seed:plz-petey": "node scripts/seed.js examples/plz-petey.json"
+    "seed:plz-petey": "node scripts/seed.js examples/plz-petey.json",
+    "brand-kit": "node scripts/brand-kit.js"
   },
   "dependencies": {
     "dotenv": "^16.4.5",
