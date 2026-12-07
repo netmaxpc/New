@@ -9,8 +9,10 @@ echo [1/4] Installing...
 call npm install --omit=dev --no-fund --no-audit || (pause & exit /b 1)
 if not exist .env copy .env.example .env >nul
 echo.
-set /p TT=[2/4] TikTok username (no @): 
-set /p NERO=       Nero link (e.g. nero.fan/plzpetey): 
+set TT=Plz_petey
+set /p TT=[2/4] TikTok username [press Enter for Plz_petey]: 
+set NERO=
+set /p NERO=       Nero link (e.g. nero.fan/yourname, Enter to skip for now): 
 call node scripts\seed.js examples\plz-petey.json %TT% %NERO% || (pause & exit /b 1)
 if not exist public\brands\plz-petey.png echo NOTE: put the logo at public\brands\plz-petey.png (the crown shows until then)
 echo [3/4] Start automatically when this PC boots...

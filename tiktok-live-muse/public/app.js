@@ -113,7 +113,7 @@ function wizard(cfg, step = 0) {
       ${area('business.faqs', 'Questions customers always ask (one per line, with answers if you have them)')}
       <h2>Branding (shows on the overlay)</h2>
       <div class="grid">${input('brand.showName', 'Show name on screen')}${input('brand.logoUrl', 'Logo URL', 'placeholder="/brands/logo.png or https://…"')}${input('brand.tagline', 'Tagline')}
-      ${select('brand.theme', 'Overlay style', [['neon', 'Clean neon (uses accent color)'], ['chrome-crown', 'Chrome & crown (premium)']])}${input('brand.accent', 'Accent color', 'type="color"')}</div>`,
+      ${select('brand.theme', 'Overlay style', [['neon', 'Clean neon (uses accent color)'], ['chrome-crown', 'Chrome & crown (premium)'], ['gold', 'Black & gold (PLZ ENT style)']])}${input('brand.accent', 'Accent color', 'type="color"')}</div>`,
     () => `${input('tiktok.username', 'TikTok username *', 'placeholder="without the @"')}
       <div class="tip">Check LIVE access in the TikTok app: Profile → <b>+</b> → <b>LIVE</b>. If the LIVE tab is missing, the account is not eligible yet. Eligibility (age, followers, region) changes, so trust the app.</div>
       ${check('tiktok.liveAccess', 'I can see the LIVE button on this account')}

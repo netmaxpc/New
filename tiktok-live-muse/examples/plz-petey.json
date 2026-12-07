@@ -1,15 +1,15 @@
 {
   "business": {
     "name": "PLZ Petey",
-    "niche": "live music review show for independent hip-hop and rap artists",
+    "niche": "live music review show for independent hip-hop and rap artists (PLZ ENT, Indianapolis, Indiana — Midwest hip-hop)",
     "offer": "Independent artists submit their songs and get an honest, on-air review live. Viewers vote, hype, and discover new artists.",
-    "audience": "Independent rappers, singers and producers looking for real feedback and exposure, plus hip-hop fans who love discovering new music",
-    "tone": "real, hype, honest, respectful, movement energy",
+    "audience": "Independent Midwest rappers, singers and producers looking for real feedback and exposure, plus hip-hop fans who love discovering new music",
+    "tone": "real, hype, honest, respectful, Midwest movement energy (PLZ ENT: Play, Connect, Create)",
     "cta": "Follow PLZ Petey and drop your song in the queue",
     "faqs": "How do I submit? Go to the Nero link on screen (QR code).\nHow do I get reviewed faster? Skip, Super Skip or Throne on Nero.\nIs it free? There is a free line; skips are paid on Nero.\nWhen is the next review stream? See the schedule in the bio."
   },
   "tiktok": {
-    "username": "",
+    "username": "Plz_petey",
     "liveAccess": true,
     "shopEnabled": false
   },

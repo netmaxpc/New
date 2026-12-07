@@ -18,6 +18,23 @@
   --ui: 'Inter', system-ui, 'Segoe UI', sans-serif;
 }
 html, body { margin: 0; width: 1080px; height: 1920px; overflow: hidden; background: transparent; font-family: var(--ui); color: #fff; }
+/* Black & gold (PLZ ENT): gold metal instead of chrome, gold light rays behind the record */
+body.gold {
+  --chrome: linear-gradient(180deg, #fff6cf 0%, #f3cd6a 28%, #a8700f 50%, #ffe38f 62%, #b8801b 80%, #f7d877 100%);
+  --chrome-edge: linear-gradient(135deg, #fff1b8 0%, #b8861b 22%, #ffe48f 45%, #6e4a06 68%, #e9c25a 85%, #9a6d12 100%);
+  --plate: linear-gradient(180deg, rgba(22,18,10,.95), rgba(5,4,2,.96));
+  --accent: #f2c14e;
+}
+body.gold #bg { background:
+  conic-gradient(from 180deg at 50% 38%, transparent 0deg, rgba(242,193,78,.16) 12deg, transparent 24deg, transparent 60deg, rgba(242,193,78,.12) 70deg, transparent 80deg, transparent 280deg, rgba(242,193,78,.12) 290deg, transparent 300deg, transparent 336deg, rgba(242,193,78,.16) 348deg, transparent 360deg),
+  radial-gradient(ellipse 60% 40% at 50% 30%, rgba(242,193,78,.18), transparent 70%), #050403; }
+body.gold #bg .vinyl { box-shadow: 0 0 0 10px #2a1f0a, 0 0 0 14px #b8861b, 0 40px 120px rgba(0,0,0,.9);
+  background: radial-gradient(circle, #0b0905 0 9%, #e9c25a 9.2% 9.6%, #17120a 9.8% 15%, transparent 15.2%),
+    conic-gradient(from 0deg, rgba(255,215,120,0) 0deg, rgba(255,215,120,.18) 30deg, rgba(255,215,120,0) 70deg, rgba(255,215,120,0) 180deg, rgba(255,215,120,.12) 215deg, rgba(255,215,120,0) 250deg),
+    repeating-radial-gradient(circle, #100d07 0 3px, #1b160c 3.5px 5px); }
+body.gold #logo, body.gold #fullLogo { box-shadow: 0 0 0 6px #f3cd6a, 0 0 0 10px #6e4a06, 0 0 0 13px #e9c25a, 0 0 60px rgba(242,193,78,.45); }
+body.gold #score { background: radial-gradient(circle at 35% 30%, #3a2e14, #0a0803 70%); box-shadow: 0 0 0 10px #f3cd6a, 0 0 0 16px #6e4a06, 0 0 0 20px #e9c25a, 0 0 80px rgba(242,193,78,.4); }
+body.gold .eyebrow, body.gold #fullSub, body.gold #cta .tiers, body.gold #fullCta .t3, body.gold #score .of { color: #e9cf8a; }
 body.neon { --chrome: linear-gradient(180deg, #fff, #fff); --chrome-edge: linear-gradient(135deg, var(--accent), var(--accent)); }
 
 .chrome-text { background: var(--chrome); -webkit-background-clip: text; background-clip: text; color: transparent;
@@ -169,6 +186,10 @@ body.full #full { display: flex; }
   function applyConfig(c) {
     document.body.className = (c.brand?.theme || 'neon') + (scene === 'review' ? '' : ' full');
     if (c.brand?.accent) document.documentElement.style.setProperty('--accent', c.brand.accent);
+    if (c.brand?.theme === 'gold') { // recolor the crown's metal to gold
+      ['#fff6cf', '#f3cd6a', '#a8700f', '#ffe38f', '#b8801b'].forEach((col, i) => document.querySelectorAll('#chromeG stop')[i]?.setAttribute('stop-color', col));
+      if (!c.brand.accentSet) document.documentElement.style.removeProperty('--accent');
+    }
     const logo = c.brand?.logoUrl;
     const sub = c.submissions || {};
     const qrSrc = `/api/customers/${id}/qr.svg`;

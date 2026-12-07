@@ -127,7 +127,7 @@ export function normalize(input = {}) {
       logoUrl: /^(\/brands\/[\w.-]+|https:\/\/\S+)$/.test(str(br.logoUrl, 500)) ? str(br.logoUrl, 500) : '',
       accent: /^#[0-9a-fA-F]{6}$/.test(str(br.accent, 7)) ? str(br.accent, 7) : '#fe2c55',
       tagline: str(br.tagline, 120),
-      theme: ['chrome-crown', 'neon'].includes(br.theme) ? br.theme : 'neon',
+      theme: ['chrome-crown', 'gold', 'neon'].includes(br.theme) ? br.theme : 'neon',
       showName: str(br.showName, 40),
     },
     autoStart: bool(input.autoStart, false),

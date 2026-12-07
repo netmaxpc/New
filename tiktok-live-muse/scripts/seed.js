@@ -6,9 +6,11 @@ import path from 'node:path';
 import { Store, slugify } from '../src/store.js';
 import { normalize, validate } from '../src/schema.js';
 
-const [file, handle, submitUrl] = process.argv.slice(2);
+const [file, handleArg, submitUrl] = process.argv.slice(2);
+const exampleHandle = file && fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')).tiktok?.username : '';
+const handle = handleArg || exampleHandle;
 if (!file || !handle) {
-  console.error('usage: node scripts/seed.js <example.json> <tiktokHandle>');
+  console.error('usage: node scripts/seed.js <example.json> [tiktokHandle] [submissionUrl]');
   process.exit(1);
 }
 const raw = JSON.parse(fs.readFileSync(file, 'utf8'));
