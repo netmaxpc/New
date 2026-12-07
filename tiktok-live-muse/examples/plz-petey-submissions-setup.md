@@ -1,4 +1,24 @@
-# PLZ Petey: Nero setup + branding (≈10 minutes)
+# PLZ Petey: song submissions + branding
+
+**Right now: submissions go to plzplaythis@gmail.com.** Nero is optional later (section B).
+
+## A. Email submissions (active now)
+- Every scene and graphic shows **EMAIL YOUR SONG · plzplaythis@gmail.com** plus a QR code. Scanning it opens a pre-filled email: `Artist / Song / Link / TikTok @`. The QR has been checked and decodes correctly.
+- The bot answers "how do I submit" with the email address. `!submit artist - song` in chat still works too, and both land in the same queue.
+- **Auto-queue (one-time, 2 minutes, on his Google account):**
+  1. Sign in to plzplaythis@gmail.com → myaccount.google.com → **Security** → turn on **2-Step Verification**.
+  2. Search "App passwords" in the account → create one named `LIVE Autopilot` → copy the 16 letters.
+  3. Paste it when `SETUP-PLZ-PETEY.bat` asks (or put `SUBMIT_IMAP_USER` / `SUBMIT_IMAP_PASS` in `.env`).
+  From then on, every new email shows up in the dashboard queue within ~30 seconds, with "📩 Name is in the queue at #N" on screen. The app marks the email as read. It never deletes or replies.
+- If he'd rather not connect Gmail: leave it blank and type each artist into the dashboard "Now reviewing" box as he goes.
+
+**Pinned LIVE comment:** `Get your song reviewed 👉 email plzplaythis@gmail.com (scan the QR) · artist, song + link 👑`
+**Day-before post:** `Live song reviews tomorrow 👑 Indie artists: email your track to plzplaythis@gmail.com (artist, song, link) and get in early. Not just a review, it's a movement.`
+**On stream (every ~10 min):** `Want your song reviewed? Scan the QR or email plzplaythis@gmail.com: artist, song, and a link. Gifts move you up the line.`
+
+---
+
+# B. Later: Nero (paid skip-the-line)
 
 Graphics: `data/brandkit/plz-petey/chrome-crown/` or `/gold/` (regenerate any time: `npm run brand-kit -- <customerId> gold`).
 **Before posting anything, confirm 2 things:** the Nero handle he actually claims, and his real stream days/time.

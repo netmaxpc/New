@@ -10,6 +10,7 @@ import QRCode from 'qrcode';
 import { createRequire } from 'node:module';
 import { Store } from '../src/store.js';
 import { normalize } from '../src/schema.js';
+import { submitTarget } from '../src/server.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const [id, themeArg] = process.argv.slice(2);
@@ -29,8 +30,10 @@ try { ({ chromium } = await import('playwright')); } catch { try { ({ chromium }
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const logoFile = cfg.brand.logoUrl.startsWith('/brands/') ? path.join(__dirname, '..', 'public', cfg.brand.logoUrl) : '';
 const logo = logoFile && fs.existsSync(logoFile) ? `data:image/${path.extname(logoFile).slice(1)};base64,${fs.readFileSync(logoFile).toString('base64')}` : '';
+const isEmail = cfg.submissions.platform === 'email' && cfg.submissions.email;
 const link = cfg.submissions.label || 'nero.fan/yourname';
-const qr = cfg.submissions.url ? await QRCode.toDataURL(cfg.submissions.url, { margin: 1, width: 600, color: { dark: '#0b0d12', light: '#ffffff' } }) : '';
+const ctaTitle = isEmail ? 'Email your song' : 'Submit your song';
+const qr = submitTarget(cfg) ? await QRCode.toDataURL(submitTarget(cfg), { margin: 1, width: 600, color: { dark: '#0b0d12', light: '#ffffff' } }) : '';
 const name = cfg.brand.showName || cfg.business.name;
 const tag = cfg.brand.tagline;
 const days = cfg.stream.days.map((d) => d.toUpperCase()).join(' & ') || 'THIS WEEK';
@@ -62,7 +65,7 @@ const logoTag = (size, style = '') => (logo ? `<img class="logo" src="${logo}" s
 const ctaBox = (w, qrSize, title) => `<div class="frame" style="width:${w}px;margin:0 auto"><div style="display:flex;align-items:center;gap:28px;padding:24px 28px;text-align:left">
   ${qr ? `<img class="qr" src="${qr}" style="width:${qrSize}px;height:${qrSize}px">` : ''}
   <div><div class="metal d" style="font-size:${qrSize / 4.2}px">${esc(title)}</div><div style="font-size:${qrSize / 7.5}px;font-weight:900;margin-top:10px">${esc(link)}</div>
-  <div class="sub" style="font-size:${qrSize / 12}px;margin-top:8px;letter-spacing:2px">${esc(cfg.submissions.tiers || 'Free line + skip the line')}</div></div></div></div>`;
+  <div class="sub" style="font-size:${qrSize / 12}px;margin-top:8px;letter-spacing:2px">${esc(cfg.submissions.tiers || (isEmail ? 'Artist · song · link · TikTok @' : 'Free line + skip the line'))}</div></div></div></div>`;
 
 const assets = [
   { file: 'nero-avatar.png', w: 1000, h: 1000, html: base(1000, 1000, `<div class="vinyl" style="width:1400px;height:1400px;left:-200px;top:-200px"></div><div class="c" style="top:120px">${logoTag(760, 'margin:0 auto;display:block')}</div>`) },
@@ -76,13 +79,13 @@ const assets = [
       <div class="c" style="top:200px">${logoTag(380, 'margin:0 auto;display:block')}</div>
       <div class="c metal d" style="top:650px;font-size:150px">Live Song<br>Reviews</div>
       <div class="c sub" style="top:990px;font-size:44px">${esc(days)} · ${esc(time)} ${esc(tz)}</div>
-      <div class="c" style="top:1100px">${ctaBox(900, 280, 'Submit your song')}</div>
+      <div class="c" style="top:1100px">${ctaBox(900, 280, ctaTitle)}</div>
       <div class="c metal b" style="top:1560px;font-size:64px;transform:rotate(-3deg)">${esc(tag)}</div>`) },
   { file: 'announce-square-1080.png', w: 1080, h: 1080, html: base(1080, 1080, `<div class="vinyl" style="width:1300px;height:1300px;left:-110px;top:420px"></div>
       <div style="position:absolute;left:70px;top:70px">${logoTag(230)}</div>
       <div style="position:absolute;left:340px;top:90px"><div class="metal d" style="font-size:92px">${esc(name)}</div><div class="sub" style="font-size:30px;margin-top:10px">Live song reviews</div></div>
       <div class="c metal d" style="top:390px;font-size:110px">${esc(days)} · ${esc(time)} ${esc(tz)}</div>
-      <div class="c" style="top:560px">${ctaBox(900, 260, 'Submit your song')}</div>
+      <div class="c" style="top:560px">${ctaBox(900, 260, ctaTitle)}</div>
       <div class="c metal b" style="top:930px;font-size:48px;transform:rotate(-2deg)">${esc(tag)}</div>`) },
 ];
 

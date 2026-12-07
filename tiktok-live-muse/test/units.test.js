@@ -10,6 +10,50 @@ import { SubmissionQueue, extractLink } from '../src/queue.js';
 import { sendDiscord } from '../src/notify.js';
 import { evaluate, createState } from '../src/rules.js';
 import { obsSceneCollection } from '../src/obs.js';
+import { emailToEntry, InboxWatcher } from '../src/inbox.js';
+import { submitTarget } from '../src/server.js';
+
+test('email submissions: config, reply, mailto QR target', () => {
+  const c = normalize({ business: { name: 'PLZ Petey' }, tiktok: { username: 'Plz_petey' }, submissions: { platform: 'email', email: 'PlzPlayThis@gmail.com' } });
+  assert.equal(c.submissions.email, 'plzplaythis@gmail.com');
+  assert.equal(c.submissions.label, 'plzplaythis@gmail.com');
+  const r = evaluate({ type: 'chat', user: { uniqueId: 'a', nickname: 'Ann' }, comment: 'how do i submit' }, normalize({ ...c, rules: { keywords: [{ match: 'submit', reply: '{nickname}, {submit}' }] } }), createState());
+  assert.equal(r[0].text, 'Ann, email it to plzplaythis@gmail.com');
+  assert.match(submitTarget(c), /^mailto:plzplaythis@gmail\.com\?subject=Song%20submission&body=Artist/);
+  assert.equal(normalize({ submissions: { platform: 'email', email: 'not-an-email' } }).submissions.email, '');
+});
+
+test('emailToEntry reads form fields, falls back to sender + subject', () => {
+  const a = emailToEntry({ fromName: 'Dre Banks', fromAddress: 'Dre@x.com', subject: 'Song submission - PLZ Petey', text: 'Artist: Lil Nova\nSong: Cold Night\nLink: https://soundcloud.com/lilnova/cold-night\nTikTok @: @lilnova\n' });
+  assert.deepEqual(a, { uniqueId: 'email:dre@x.com', nickname: 'Lil Nova', text: 'Cold Night · @lilnova', link: 'https://soundcloud.com/lilnova/cold-night' });
+  const b = emailToEntry({ fromName: 'KayRoyal', fromAddress: 'k@y.com', subject: 'Fwd: Crowned', text: 'check it https://youtu.be/abc123' });
+  assert.equal(b.nickname, 'KayRoyal');
+  assert.equal(b.text, 'Crowned');
+  assert.equal(b.link, 'https://youtu.be/abc123');
+});
+
+test('InboxWatcher emits each new email once and marks it seen', async () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'tlm-'));
+  const raw = (id, subj) => Buffer.from(`Message-ID: <${id}>\r\nFrom: Lil Nova <nova@x.com>\r\nSubject: ${subj}\r\n\r\nSong: ${subj}\r\nhttps://soundcloud.com/n/${id}\r\n`);
+  const box = { 1: raw('m1', 'Cold Night'), 2: raw('m2', 'Warm Day') };
+  const flagged = [];
+  const fake = { connect: async () => {}, logout: async () => {}, getMailboxLock: async () => ({ release() {} }),
+    search: async () => Object.keys(box).map(Number),
+    fetchOne: async (uid) => ({ source: box[uid], envelope: { messageId: `<m${uid}>` } }),
+    messageFlagsAdd: async (uid) => flagged.push(uid) };
+  const w = new InboxWatcher({ user: 'u', pass: 'p', stateFile: path.join(dir, 's.json'), clientFactory: async () => fake });
+  const got = [];
+  w.on('submission', (e) => got.push(e.text));
+  await w.pollOnce();
+  await w.pollOnce(); // same mail again (e.g. seen-flag failed): must not duplicate
+  assert.deepEqual(got, ['Cold Night', 'Warm Day']);
+  assert.deepEqual(flagged.slice(0, 2), [1, 2]);
+  const w2 = new InboxWatcher({ user: 'u', pass: 'p', stateFile: path.join(dir, 's.json'), clientFactory: async () => fake });
+  w2.on('submission', () => got.push('dup'));
+  await w2.pollOnce(); // survives restart
+  assert.equal(got.length, 2);
+});
+
 
 test('OBS scene collection has 4 scenes wired to overlay URLs, camera only on review', () => {
   const c = normalize({ id: 'pp-1', business: { name: 'PLZ Petey' }, tiktok: { username: 'p' } });
@@ -55,9 +99,9 @@ test('PLZ Petey example is valid once a handle is set', () => {
   assert.match(pack[0].prompt, /nero\.fan\/plzpetey/);
   assert.match(checklistMarkdown({ ...c, id: 'p' }, 'http://x'), /nero\.fan\/plzpetey/);
   const reply = evaluate({ type: 'chat', user: { uniqueId: 'a', nickname: 'Ann' }, comment: 'how do i send my song' }, c, createState());
-  assert.match(reply[0].text, /Ann, to get reviewed: nero\.fan\/plzpetey/);
+  assert.match(reply[0].text, /Ann, nero\.fan\/plzpetey/);
   // Before Nero exists: the same reply points at the free chat queue
-  const noNero = normalize({ ...raw, submissions: {} });
+  const noNero = normalize({ ...raw, submissions: { platform: 'none' } });
   const r2 = evaluate({ type: 'chat', user: { uniqueId: 'a', nickname: 'Ann' }, comment: 'how do i send my song' }, noNero, createState());
   assert.match(r2[0].text, /type !submit artist - song/);
 });

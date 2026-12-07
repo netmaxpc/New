@@ -138,8 +138,8 @@ function wizard(cfg, step = 0) {
       </table>
       <div class="grid" style="margin-top:10px">${input('rules.likeMilestone.every', 'Like milestone every N likes', 'type="number"')}${input('rules.gift.bigGiftDiamonds', 'Big-gift Discord ping at (diamonds)', 'type="number"')}</div>
       <h2>Song submissions <small>(music review streams)</small></h2>
-      <div class="grid">${select('submissions.platform', 'Submission platform', [['nero', 'Nero (nero.fan)'], ['muse', 'Muse'], ['other', 'Other link'], ['none', 'None']])}${input('submissions.url', 'Submission page URL', 'placeholder="https://nero.fan/yourname"')}${input('submissions.tiers', 'Tiers shown on screen', 'placeholder="Free line · Skip · Super Skip · Throne"')}</div>
-      <p class="muted">The QR code + link go on every scene. The paid queue itself stays on Nero/Muse.</p>
+      <div class="grid">${select('submissions.platform', 'Submission platform', [['email', 'Email'], ['nero', 'Nero (nero.fan)'], ['muse', 'Muse'], ['other', 'Other link'], ['none', 'None']])}${input('submissions.email', 'Submission email', 'placeholder="songs@yourbrand.com"')}${input('submissions.url', 'Submission page URL (Nero/Muse)', 'placeholder="https://nero.fan/yourname"')}${input('submissions.tiers', 'Tiers shown on screen', 'placeholder="Free line · Skip · Super Skip · Throne"')}</div>
+      <p class="muted">The QR code goes on every scene. Email: the QR opens a pre-filled email, and new emails drop into the on-screen queue when <code>SUBMIT_IMAP_USER</code>/<code>SUBMIT_IMAP_PASS</code> are in .env. Nero/Muse: the paid queue stays on their site.</p>
       ${check('rules.queue.enabled', 'Also run a free chat queue here (!submit in TikTok chat), no platform needed')}
       <div class="grid">${input('rules.queue.command', 'Chat command')}${input('rules.queue.skipDiamonds', 'Gift (diamonds) to skip the line', 'type="number"')}${input('rules.queue.maxPerUser', 'Max songs per viewer', 'type="number"')}</div>
       <div class="grid">${input('rules.queue.addedTemplate', 'When added (use {position})')}${input('rules.queue.boostTemplate', 'When they skip the line')}</div>
@@ -227,7 +227,7 @@ async function launchPage(id) {
       <div class="scenes">${SCENE_LIST.map((s) => `<div class="scene"><div class="thumb"><iframe src="${esc(sceneUrl(id, s.key))}" scrolling="no" tabindex="-1"></iframe></div><b>${s.name}</b><div class="row"><button class="btn ghost sm" data-copyurl="${esc(sceneUrl(id, s.key, true))}">Copy URL</button><a class="btn ghost sm" target="_blank" href="${esc(sceneUrl(id, s.key))}">Open</a></div></div>`).join('')}</div>
       <div class="row" style="margin-top:14px"><a class="btn" href="/api/customers/${esc(id)}/obs-scenes.json${token ? `?token=${encodeURIComponent(token)}` : ''}" download>⬇ OBS scenes (one-click import)</a><button class="btn ghost" id="test">Send test alert</button></div>
       <p class="muted">OBS: Scene Collection → Import → pick the file → set the Camera device once. TikTok LIVE Studio: add each URL above as a <b>Link</b> source (1080×1920).</p>
-      ${cfg.submissions.url ? '' : '<div class="tip warn">No submission link yet: edit the setup → Automations → Submission page URL, so the QR code shows.</div>'}
+      ${cfg.submissions.url || cfg.submissions.email ? '' : '<div class="tip warn">No submission link yet: edit the setup → Automations → Submission page URL, so the QR code shows.</div>'}
     </div>
 
     <div class="card"><h2 style="margin-top:0">2. AI prompt pack</h2>

@@ -32,7 +32,7 @@ export function evaluate(event, cfg, state, now = Date.now()) {
   const R = cfg.rules;
   const user = event.user || {};
   const nickname = user.nickname || user.uniqueId || 'friend';
-  const vars = { nickname, username: user.uniqueId || '', submit: cfg.submissions?.label || cfg.submissions?.url || (cfg.rules.queue?.enabled ? `type ${cfg.rules.queue.command} artist - song` : 'the link in bio') };
+  const vars = { nickname, username: user.uniqueId || '', submit: (cfg.submissions?.platform === 'email' && cfg.submissions.email ? `email it to ${cfg.submissions.email}` : '') || cfg.submissions?.label || cfg.submissions?.url || (cfg.rules.queue?.enabled ? `type ${cfg.rules.queue.command} artist - song` : 'the link in bio') };
   const actions = [];
 
   switch (event.type) {

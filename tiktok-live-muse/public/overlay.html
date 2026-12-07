@@ -193,21 +193,24 @@ body.full #full { display: flex; }
     const logo = c.brand?.logoUrl;
     const sub = c.submissions || {};
     const qrSrc = `/api/customers/${id}/qr.svg`;
-    const link = sub.url ? (sub.label || sub.url) : '';
-    const tiers = sub.tiers || (sub.platform === 'nero' ? 'Free line or skip the line on Nero' : sub.platform === 'muse' ? 'Skip the line on Muse' : '');
+    const isEmail = sub.platform === 'email' && sub.email;
+    const has = !!(sub.url || isEmail);
+    const link = isEmail ? sub.email : sub.url ? (sub.label || sub.url) : '';
+    if (isEmail) { $('cta').querySelector('.title').textContent = 'EMAIL YOUR SONG'; $('fullCtaT1').textContent = 'EMAIL YOUR SONG'; }
+    const tiers = sub.tiers || (isEmail ? 'Scan to email · artist, song + link' : '') || (sub.platform === 'nero' ? 'Free line or skip the line on Nero' : sub.platform === 'muse' ? 'Skip the line on Muse' : '');
 
     if (scene === 'review') {
       show($('review'));
       if (logo) { $('logo').src = logo; show($('logo')); }
       $('tagline').textContent = c.brand?.tagline || '';
-      if (sub.url) { $('qr').src = qrSrc; $('ctaLink').textContent = link; $('ctaTiers').textContent = tiers; show($('cta')); }
+      if (has) { $('qr').src = qrSrc; $('ctaLink').textContent = link; if (link.length > 18) $('ctaLink').style.fontSize = `${Math.max(17, Math.floor(26 * 18 / link.length))}px`; $('ctaTiers').textContent = tiers; show($('cta')); }
       else if (c.queueEnabled) { show($('qr'), false); $('ctaLink').textContent = `Type ${c.command} artist - song`; $('ctaTiers').textContent = 'Free · right here in chat'; show($('cta')); }
       return;
     }
     if (logo) { $('fullLogo').src = logo; show($('fullLogo')); } else show($('fullCrown'));
     $('fullName').textContent = c.name || '';
     $('fullTag').textContent = c.brand?.tagline || '';
-    if (sub.url) { $('fullQr').src = qrSrc; $('fullCtaLink').textContent = link; $('fullCtaTiers').textContent = tiers; show($('fullCta')); }
+    if (has) { $('fullQr').src = qrSrc; $('fullCtaLink').textContent = link; $('fullCtaTiers').textContent = tiers; show($('fullCta')); }
     else if (c.queueEnabled) { show($('fullQr'), false); $('fullCtaLink').textContent = `Type ${c.command} artist - song in chat`; $('fullCtaTiers').textContent = 'Free queue · gifts skip the line'; show($('fullCta')); }
     if (scene === 'starting') {
       $('fullHead').textContent = 'Starting Soon';
@@ -219,7 +222,7 @@ body.full #full { display: flex; }
     } else if (scene === 'ending') {
       $('fullHead').textContent = 'Thanks For Pulling Up';
       $('fullSub').textContent = c.tiktok ? `Follow @${c.tiktok} - next session soon` : 'Next session soon';
-      $('fullCtaT1').textContent = 'GET IN NEXT SESSION';
+      if (!(c.submissions?.platform === 'email')) $('fullCtaT1').textContent = 'GET IN NEXT SESSION';
     }
   }
 

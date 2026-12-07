@@ -40,6 +40,7 @@ export function normalize(input = {}) {
   const br = input.brand || {};
   const sub = input.submissions || {};
   const subUrl = str(sub.url, 200);
+  const subEmail = /^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(str(sub.email, 120)) ? str(sub.email, 120).toLowerCase() : '';
 
   const rule = (key, extra = {}) => {
     const src = r[key] || {};
@@ -118,9 +119,10 @@ export function normalize(input = {}) {
       chatReplies: bool(o.chatReplies, false),
     },
     submissions: {
-      platform: ['nero', 'muse', 'other', 'none'].includes(sub.platform) ? sub.platform : 'none',
-      url: /^https:\/\/[\w.-]+\.[a-z]{2,}(\/\S*)?$/i.test(subUrl) ? subUrl : '',
-      label: str(sub.label, 60).replace(/^https?:\/\/(www\.)?/, '') || subUrl.replace(/^https?:\/\/(www\.)?/, ''),
+      platform: ['email', 'nero', 'muse', 'other', 'none'].includes(sub.platform) ? sub.platform : 'none',
+      url: sub.platform === 'email' ? '' : /^https:\/\/[\w.-]+\.[a-z]{2,}(\/\S*)?$/i.test(subUrl) ? subUrl : '',
+      email: subEmail,
+      label: sub.platform === 'email' ? subEmail : (str(sub.label, 60).replace(/^https?:\/\/(www\.)?/, '') || subUrl.replace(/^https?:\/\/(www\.)?/, '')),
       tiers: str(sub.tiers, 200),
     },
     brand: {

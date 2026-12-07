@@ -14,6 +14,19 @@ import { SubmissionQueue } from './queue.js';
 import { render } from './rules.js';
 import QRCode from 'qrcode';
 import { obsSceneCollection, SCENES } from './obs.js';
+import { InboxWatcher } from './inbox.js';
+
+// What the QR code opens: a pre-filled email for email submissions, else the submission page.
+export function submitTarget(cfg) {
+  const s = cfg.submissions;
+  if (s.platform === 'email' && s.email) {
+    // Kept short on purpose: a shorter mailto = a less dense QR that scans off a phone screen.
+    const subject = encodeURIComponent('Song submission');
+    const body = encodeURIComponent('Artist:\nSong:\nLink:\nTikTok @:\n');
+    return `mailto:${s.email}?subject=${subject}&body=${body}`;
+  }
+  return s.url || '';
+}
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PUBLIC = path.join(__dirname, '..', 'public');
@@ -100,7 +113,7 @@ export function createApp(options = {}) {
   app.get('/api/customers/:id/qr.svg', async (req, res, next) => {
     try {
       const cfg = load(req.params.id);
-      const url = cfg.submissions.url || (cfg.tiktok.username ? `https://www.tiktok.com/@${cfg.tiktok.username}` : '');
+      const url = submitTarget(cfg) || (cfg.tiktok.username ? `https://www.tiktok.com/@${cfg.tiktok.username}` : '');
       if (!url) return res.status(404).end();
       const svg = await QRCode.toString(url, { type: 'svg', margin: 1, errorCorrectionLevel: 'M', color: { dark: '#0b0d12', light: '#ffffff' } });
       res.type('image/svg+xml').set('cache-control', 'max-age=300').send(svg);
@@ -126,6 +139,7 @@ export function createApp(options = {}) {
     if (errors.length) return res.status(400).json({ errors });
     const saved = store.save(cfg);
     if (saved.autoStart) startBot(saved);
+    startInbox(saved);
     res.status(201).json(saved);
   });
 
@@ -139,6 +153,7 @@ export function createApp(options = {}) {
     const saved = store.save(cfg);
     if (bots.has(saved.id) || saved.autoStart) startBot(saved); // pick up new rules immediately
     else stopBot(saved.id);
+    startInbox(saved);
     res.json(saved);
   });
 
@@ -246,11 +261,41 @@ export function createApp(options = {}) {
     res.status(status).json({ error: err.message });
   });
 
+  // Email submissions: watch the inbox whose address matches a customer's submission email.
+  const watchers = new Map();
+  function startInbox(cfg) {
+    const user = (options.imapUser ?? process.env.SUBMIT_IMAP_USER ?? '').toLowerCase();
+    const pass = options.imapPass ?? process.env.SUBMIT_IMAP_PASS ?? '';
+    if (watchers.has(cfg.id) || cfg.submissions.platform !== 'email' || !user || !pass || user !== cfg.submissions.email) return;
+    const w = (options.inboxFactory || ((o) => new InboxWatcher(o)))({ user, pass, host: process.env.SUBMIT_IMAP_HOST || 'imap.gmail.com', stateFile: path.join(dataDir, 'inbox', `${cfg.id}.json`) });
+    w.on('submission', (entry) => {
+      const fresh = normalize(store.get(cfg.id) || cfg);
+      const q = getQueue(cfg.id);
+      const r = q.add(entry, { maxPerUser: 1 });
+      log.info('email submission', { customer: cfg.id, added: r.added, reason: r.reason });
+      if (r.added && fresh.output.overlay) broadcast(cfg.id, 'action', { type: 'overlay', text: `📩 ${entry.nickname} is in the queue at #${r.position}`, kind: 'queue' });
+      broadcast(cfg.id, 'queue', q.view());
+    });
+    w.on('error', (err) => sendDiscordSafe(cfg, `📩 Inbox for ${cfg.submissions.email} is failing: ${err.message}. Check the app password.`));
+    watchers.set(cfg.id, w);
+    w.start();
+    log.info('inbox watcher started', { customer: cfg.id, user });
+  }
+  function sendDiscordSafe(cfg, text) {
+    const hook = cfg.notify.discordWebhook || process.env.DEFAULT_DISCORD_WEBHOOK;
+    if (hook) import('./notify.js').then((m) => m.sendDiscord(hook, text)).catch(() => {});
+  }
+  app.startInbox = startInbox;
+
   // Boot: resume every customer with auto-start on (set-and-forget after a reboot).
   app.resumeBots = () => {
-    for (const c of store.list()) if (c.autoStart) startBot(normalize(c));
+    for (const c of store.list()) {
+      const cfg = normalize(c);
+      if (cfg.autoStart) startBot(cfg);
+      startInbox(cfg);
+    }
   };
-  app.shutdown = async () => { await Promise.all([...bots.values()].map((b) => b.stop())); bots.clear(); };
+  app.shutdown = async () => { for (const w of watchers.values()) w.stop(); await Promise.all([...bots.values()].map((b) => b.stop())); bots.clear(); };
   app.bots = bots;
   return app;
 }

@@ -11,9 +11,13 @@ if not exist .env copy .env.example .env >nul
 echo.
 set TT=Plz_petey
 set /p TT=[2/4] TikTok username [press Enter for Plz_petey]: 
-set NERO=
-set /p NERO=       Nero link (e.g. nero.fan/yourname, Enter to skip for now): 
-call node scripts\seed.js examples\plz-petey.json %TT% %NERO% || (pause & exit /b 1)
+call node scripts\seed.js examples\plz-petey.json %TT% || (pause & exit /b 1)
+echo.
+echo       Songs are submitted to plzplaythis@gmail.com. To drop new emails into the on-screen queue,
+echo       paste a Gmail APP PASSWORD (Google Account - Security - App passwords). Enter to skip.
+set GPASS=
+set /p GPASS=       Gmail app password: 
+if defined GPASS powershell -NoProfile -Command "$p='%GPASS%' -replace '\s','';$f='.env';$c=(Get-Content $f) | Where-Object {$_ -notmatch '^SUBMIT_IMAP_(USER|PASS)='};$c+='SUBMIT_IMAP_USER=plzplaythis@gmail.com';$c+=('SUBMIT_IMAP_PASS='+$p);Set-Content $f $c"
 if not exist public\brands\plz-petey.png echo NOTE: put the logo at public\brands\plz-petey.png (the crown shows until then)
 echo [3/4] Start automatically when this PC boots...
 powershell -NoProfile -Command "$s=(New-Object -ComObject WScript.Shell).CreateShortcut([Environment]::GetFolderPath(Startup)+\LIVE Autopilot.lnk);$s.TargetPath=%~dp0start-windows.bat;$s.WorkingDirectory=%~dp0;$s.WindowStyle=7;$s.Save()"
