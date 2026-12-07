@@ -6,18 +6,52 @@
     "audience": "Independent rappers, singers and producers looking for real feedback and exposure, plus hip-hop fans who love discovering new music",
     "tone": "real, hype, honest, respectful, movement energy",
     "cta": "Follow PLZ Petey and drop your song in the queue",
-    "faqs": "How do I submit? Type !submit artist - song in chat.\nHow do I get reviewed faster? Gifts of 99+ diamonds skip the line.\nIs it free to submit? Yes, the queue is free; gifts only move you up.\nWhen is the next review stream? See the schedule in the bio."
+    "faqs": "How do I submit? Go to the Nero link on screen (QR code).\nHow do I get reviewed faster? Skip, Super Skip or Throne on Nero.\nIs it free? There is a free line; skips are paid on Nero.\nWhen is the next review stream? See the schedule in the bio."
   },
-  "tiktok": { "username": "", "liveAccess": true, "shopEnabled": false },
-  "stream": { "software": "live-studio", "format": "review", "lengthMin": 120, "days": ["thu", "sat"], "startTime": "20:00", "timezone": "America/Chicago", "aiHost": false },
+  "tiktok": {
+    "username": "",
+    "liveAccess": true,
+    "shopEnabled": false
+  },
+  "stream": {
+    "software": "live-studio",
+    "format": "review",
+    "lengthMin": 120,
+    "days": [
+      "thu",
+      "sat"
+    ],
+    "startTime": "20:00",
+    "timezone": "America/Chicago",
+    "aiHost": false
+  },
   "rules": {
-    "welcome": { "enabled": true, "template": "Welcome to the movement, {nickname} 👑", "cooldownSec": 3 },
-    "follow": { "enabled": true, "template": "{nickname} just joined the movement 🔥" },
-    "share": { "enabled": true, "template": "{nickname} shared the LIVE — that's movement energy 🙌", "cooldownSec": 10 },
-    "likeMilestone": { "enabled": true, "every": 2000, "template": "{total} likes! Tap tap tap for the next artist ❤️" },
-    "gift": { "enabled": true, "template": "{nickname} sent {count}x {gift} — respect 👑", "bigGiftDiamonds": 199 },
-    "queue": {
+    "welcome": {
       "enabled": true,
+      "template": "Welcome to the movement, {nickname} 👑",
+      "cooldownSec": 3
+    },
+    "follow": {
+      "enabled": true,
+      "template": "{nickname} just joined the movement 🔥"
+    },
+    "share": {
+      "enabled": true,
+      "template": "{nickname} shared the LIVE — that's movement energy 🙌",
+      "cooldownSec": 10
+    },
+    "likeMilestone": {
+      "enabled": true,
+      "every": 2000,
+      "template": "{total} likes! Tap tap tap for the next artist ❤️"
+    },
+    "gift": {
+      "enabled": true,
+      "template": "{nickname} sent {count}x {gift} — respect 👑",
+      "bigGiftDiamonds": 199
+    },
+    "queue": {
+      "enabled": false,
       "command": "!submit",
       "maxPerUser": 1,
       "skipDiamonds": 99,
@@ -25,14 +59,50 @@
       "boostTemplate": "{nickname} skipped the line → now #{position} 🚀"
     },
     "keywords": [
-      { "match": "submit, how do i send, send my song, review my song, drop my song", "reply": "{nickname}, type !submit artist - song to get in the queue 🎧", "cooldownSec": 20 },
-      { "match": "skip, faster, line, next up", "reply": "{nickname}, a 99+ diamond gift skips the line 🚀", "cooldownSec": 30 },
-      { "match": "free, cost, pay", "reply": "{nickname}, submitting is free — gifts only move you up 👑", "cooldownSec": 30 },
-      { "match": "when, schedule, next live", "reply": "{nickname}, the review schedule is in the bio 📅", "cooldownSec": 60 }
+      {
+        "match": "submit, how do i send, send my song, review my song, drop my song, link, nero",
+        "reply": "{nickname}, submit your song at {submit} 🎧 (QR on screen)",
+        "cooldownSec": 20
+      },
+      {
+        "match": "skip, faster, line, next up, throne",
+        "reply": "{nickname}, skip the line on {submit} 🚀",
+        "cooldownSec": 30
+      },
+      {
+        "match": "free, cost, pay, price",
+        "reply": "{nickname}, there's a free line + paid skips at {submit} 👑",
+        "cooldownSec": 30
+      },
+      {
+        "match": "when, schedule, next live",
+        "reply": "{nickname}, the review schedule is in the bio 📅",
+        "cooldownSec": 60
+      }
     ]
   },
-  "notify": { "discordWebhook": "", "onLive": true, "onBigGift": true, "onDisconnect": true },
-  "output": { "overlay": true, "tts": false, "chatReplies": false },
-  "brand": { "logoUrl": "/brands/plz-petey.png", "accent": "#c7cdd6", "tagline": "Not Just a Review, It's a Movement." },
-  "autoStart": true
+  "notify": {
+    "discordWebhook": "",
+    "onLive": true,
+    "onBigGift": true,
+    "onDisconnect": true
+  },
+  "output": {
+    "overlay": true,
+    "tts": false,
+    "chatReplies": false
+  },
+  "brand": {
+    "logoUrl": "/brands/plz-petey.png",
+    "accent": "#c7cdd6",
+    "tagline": "Not Just a Review, It's a Movement.",
+    "theme": "chrome-crown",
+    "showName": "PLZ Petey"
+  },
+  "autoStart": true,
+  "submissions": {
+    "platform": "nero",
+    "url": "",
+    "tiers": "Free line · Skip · Super Skip · Throne"
+  }
 }

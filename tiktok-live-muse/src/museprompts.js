@@ -1,5 +1,5 @@
-// Builds the copy-paste prompt pack for Meta Muse.
-// Muse has no TikTok connector, so the workflow is: Muse writes -> customer pastes -> this app runs it live.
+// Builds the copy-paste AI prompt pack (works in Meta AI, ChatGPT, Claude).
+// The AI writes -> customer pastes -> this app runs it live.
 // Prompt 3 outputs "keywords => reply" lines that the wizard imports straight into the bot's keyword rules.
 
 const FORMAT_LABEL = {
@@ -23,6 +23,7 @@ export function musePromptPack(cfg) {
     b.cta && `Main call to action: ${b.cta}`,
     `TikTok: @${cfg.tiktok.username}`,
     `Stream type: ${FORMAT_LABEL[s.format]}, about ${s.lengthMin} minutes`,
+    cfg.submissions?.url && `Artists submit songs at ${cfg.submissions.label || cfg.submissions.url} (${cfg.submissions.platform === 'nero' ? 'Nero' : cfg.submissions.platform === 'muse' ? 'Muse' : 'submission page'}): free line plus paid skip-the-line tiers${cfg.submissions.tiers ? ` (${cfg.submissions.tiers})` : ''}. Push that link and the on-screen QR code, never invent prices.`,
     cfg.rules.queue?.enabled && `Viewers submit songs by typing "${cfg.rules.queue.command} artist - song" in chat. Gifts worth ${cfg.rules.queue.skipDiamonds}+ diamonds skip the line.`,
     s.aiHost && 'The stream uses an AI-assisted host, so every script must keep an on-screen "AI-assisted" disclosure.',
   ].filter(Boolean).join('\n');
@@ -74,7 +75,7 @@ export function musePromptPack(cfg) {
   return prompts;
 }
 
-// Parses Muse output lines "a, b, c => reply" into keyword rules. Ignores anything else Muse adds.
+// Parses Muse output lines "a, b, c => reply" into keyword rules. Ignores anything else the AI adds.
 export function parseAutoReplies(text, cooldownSec = 30) {
   return String(text || '')
     .split(/\r?\n/)

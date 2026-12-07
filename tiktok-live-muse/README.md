@@ -1,51 +1,48 @@
 # LIVE Autopilot (NetMaxPC)
 
-Guided setup wizard + live bot that runs a customer's TikTok LIVE, with **Meta Muse** writing the content.
+One-click TikTok LIVE setup for music-review hosts who take submissions on **Nero** (nero.fan) or **Muse**.
+Nero/Muse handle the paid queue and payouts. This app handles everything else on the stream:
 
-**How the pieces fit:** Meta Muse has no TikTok connector, so it can't touch the stream. The app handles that split:
-1. **Wizard** collects the customer's business, account, schedule and automation rules (6 steps).
-2. **Muse prompt pack** builds 6–7 copy-paste prompts already filled in with that customer's details (run-of-show, hooks, auto-reply pack, titles/pinned comment, promo posts, recap, plus a review-scoring framework for music review shows).
-3. **Import from Muse** reads Muse's auto-reply output (`keywords => reply` lines) straight into the bot.
-4. **Live bot** watches the account, connects by itself when the LIVE starts, and handles welcomes, follow/share/gift thank-yous, like milestones, keyword replies, a **song submission queue**, and Discord alerts.
-5. **Overlay** is a transparent browser source for TikTok LIVE Studio/OBS that shows alerts, the customer's logo, and "Now reviewing", with optional text-to-speech.
+1. **Branded overlay pack** (1080×1920): Starting Soon (countdown), LIVE Review (Now Reviewing plate, logo, submit QR card, alerts, 1–10 score stamp), Be Right Back, Ending. Two styles: `chrome-crown` (premium) and `neon`.
+2. **One-click OBS import**: a scene collection with all 4 scenes, camera, mic and desktop audio already wired. TikTok LIVE Studio users paste the 4 URLs as Link sources.
+3. **Live bot**: connects by itself when the account goes live. Welcomes, follow/share/gift thank-yous, like milestones, and keyword replies like "how do I submit" → "submit at nero.fan/…". Discord alerts and a recap at the end.
+4. **Dashboard**: type the artist → "Now reviewing" shows on screen; tap a score → it stamps on screen.
+5. **AI prompt pack** (Meta AI / ChatGPT / Claude): run-of-show, hooks, auto-replies (import straight into the bot), titles, promo posts, scoring framework, recap.
 
-## Run it
+## One click (Windows streaming PC)
+Double-click **`SETUP-PLZ-PETEY.bat`**. It installs, asks for the TikTok username + Nero link, builds the setup, adds itself to Windows startup, starts the server and opens the overlay page.
+On that page: **⬇ OBS scenes** → OBS → Scene Collection → Import → pick the camera once. Done.
+Logo: put it at `public/brands/plz-petey.png` (kept out of git; a chrome crown shows until it's there).
 
+After that, `start-windows.bat` (auto-runs at boot) is the only thing that ever runs.
+
+## Run it anywhere else
 ```bash
 npm install
-cp .env.example .env        # set ADMIN_TOKEN if it is reachable from anywhere other than localhost
-npm test                    # 17 tests, no network needed
+cp .env.example .env
+npm test                    # 18 tests, no network needed
+npm run seed:plz-petey -- <tiktok_handle> nero.fan/<nero_name>
 npm start                   # http://localhost:3777
 ```
-
-Windows streaming PC: double-click `start-windows.bat`. It installs, opens the browser, and restarts the server if it crashes. For start-on-boot, put a shortcut to it in `shell:startup`.
-
-VPS / always-on: `npx pm2 start src/server.js --name live-autopilot && npx pm2 save && npx pm2 startup`.
-
-## First customer: PLZ Petey
-
-```bash
-npm run seed:plz-petey -- <his_tiktok_handle>
-npm start
-```
-Then open the `launch` URL it prints. This is a music review stream: `!submit artist - song` in chat puts a viewer in the queue, 99+ diamond gifts skip the line, and the "Next song" button on the dashboard updates the "Now reviewing" banner on stream. The overlay uses his logo (`public/brands/plz-petey.png`) and chrome accent.
 
 ## Verify it worked
 1. `curl localhost:3777/api/health` returns `{"ok":true,...}`.
 2. Launch page → **Send test alert**. The alert appears in the overlay preview and in OBS/LIVE Studio.
 3. Dashboard → **Start bot**. Status goes to `waiting`. When the account goes live it turns `live` within about a minute, and Discord gets "is LIVE".
-4. Type `!submit test - song` from a second account. It shows up in the dashboard queue and the overlay says "#1".
+4. Dashboard → type an artist → **Show "Now reviewing"** → tap **8.5**. Both appear on the LIVE Review scene.
+5. From a second account type "how do i submit" in LIVE chat → the overlay answers with the Nero link.
 
 ## Files
 ```
 src/server.js       API, SSE, overlay hosting, bot manager, auto-resume on boot
 src/bot.js          TikTok LIVE connection, wait-for-live, reconnect w/ backoff (5s → 5min), chat throttle
 src/rules.js        pure rules engine (cooldowns, gift streaks, milestones, queue triggers)
-src/queue.js        persisted song queue (gift boosts, per-user limits)
+src/queue.js        now-reviewing state + optional free chat queue (!submit)
+src/obs.js          OBS scene collection generator
 src/museprompts.js  Meta Muse prompt pack + auto-reply importer
 src/checklist.js    customer-facing go-live checklist (markdown)
 src/notify.js       Discord webhook w/ retry + 429 handling
-public/             wizard/dashboard (no build step) + overlay.html
+public/             wizard/dashboard (no build step) + overlay.html (all 4 scenes)
 data/               customers/, queues/, logs/<id>/<date>.jsonl (gitignored)
 ```
 

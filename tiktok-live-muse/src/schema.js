@@ -38,6 +38,8 @@ export function normalize(input = {}) {
   const o = input.output || {};
   const q = r.queue || {};
   const br = input.brand || {};
+  const sub = input.submissions || {};
+  const subUrl = str(sub.url, 200);
 
   const rule = (key, extra = {}) => {
     const src = r[key] || {};
@@ -115,10 +117,18 @@ export function normalize(input = {}) {
       tts: bool(o.tts, false),
       chatReplies: bool(o.chatReplies, false),
     },
+    submissions: {
+      platform: ['nero', 'muse', 'other', 'none'].includes(sub.platform) ? sub.platform : 'none',
+      url: /^https:\/\/[\w.-]+\.[a-z]{2,}(\/\S*)?$/i.test(subUrl) ? subUrl : '',
+      label: str(sub.label, 60).replace(/^https?:\/\/(www\.)?/, '') || subUrl.replace(/^https?:\/\/(www\.)?/, ''),
+      tiers: str(sub.tiers, 200),
+    },
     brand: {
       logoUrl: /^(\/brands\/[\w.-]+|https:\/\/\S+)$/.test(str(br.logoUrl, 500)) ? str(br.logoUrl, 500) : '',
       accent: /^#[0-9a-fA-F]{6}$/.test(str(br.accent, 7)) ? str(br.accent, 7) : '#fe2c55',
       tagline: str(br.tagline, 120),
+      theme: ['chrome-crown', 'neon'].includes(br.theme) ? br.theme : 'neon',
+      showName: str(br.showName, 40),
     },
     autoStart: bool(input.autoStart, false),
   };

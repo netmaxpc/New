@@ -68,6 +68,20 @@ test('full customer flow: create → muse pack → import → checklist → bot 
   assert.equal(q.nowPlaying.nickname, 'Bo');
   assert.equal((await call(`/api/customers/${id}/queue/add`, { method: 'POST', body: { nickname: 'Walk-in', text: 'demo' } })).status, 201);
 
+  // Nero-style hosting: set now-reviewing + stamp a score; public QR + OBS export
+  const now = (await call(`/api/customers/${id}/queue/now`, { method: 'POST', body: { nickname: 'Lil Nova', text: 'Cold Night' } })).body;
+  assert.equal(now.nowPlaying.nickname, 'Lil Nova');
+  assert.equal((await call(`/api/customers/${id}/score`, { method: 'POST', body: { score: 8.7 } })).body.score, 8.5);
+  assert.equal((await call(`/api/customers/${id}/score`, { method: 'POST', body: { score: 'x' } })).status, 400);
+  await call(`/api/customers/${id}`, { method: 'PUT', body: { ...created.body, submissions: { platform: 'nero', url: 'https://nero.fan/plzpetey' } } });
+  const qr = await fetch(`${base}/api/customers/${id}/qr.svg`);
+  assert.equal(qr.status, 200);
+  assert.match(await qr.text(), /^<svg/);
+  const obs = await call(`/api/customers/${id}/obs-scenes.json`);
+  assert.equal(obs.body.scene_order.length, 4);
+  assert.equal((await fetch(`${base}/overlay/${id}/brb`)).status, 200);
+  assert.equal((await fetch(`${base}/overlay/${id}/nope`)).status, 404);
+
   assert.equal((await call(`/api/customers/${id}/bot/stop`, { method: 'POST' })).body.status, 'stopped');
   assert.equal((await call(`/api/customers/${id}`, { method: 'DELETE' })).status, 204);
   assert.equal((await call(`/api/customers/${id}`)).status, 404);

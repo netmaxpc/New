@@ -8,6 +8,23 @@ import { musePromptPack, parseAutoReplies } from '../src/museprompts.js';
 import { checklistMarkdown } from '../src/checklist.js';
 import { SubmissionQueue, extractLink } from '../src/queue.js';
 import { sendDiscord } from '../src/notify.js';
+import { evaluate, createState } from '../src/rules.js';
+import { obsSceneCollection } from '../src/obs.js';
+
+test('OBS scene collection has 4 scenes wired to overlay URLs, camera only on review', () => {
+  const c = normalize({ id: 'pp-1', business: { name: 'PLZ Petey' }, tiktok: { username: 'p' } });
+  const col = obsSceneCollection(c, 'http://localhost:3777');
+  assert.deepEqual(col.scene_order.map((s) => s.name), ['Starting Soon', 'LIVE Review', 'Be Right Back', 'Ending']);
+  const byUuid = Object.fromEntries(col.sources.map((s) => [s.uuid, s]));
+  const scenes = col.sources.filter((s) => s.id === 'scene');
+  const review = scenes.find((s) => s.name === 'LIVE Review');
+  assert.deepEqual(review.settings.items.map((i) => byUuid[i.source_uuid].id), ['dshow_input', 'browser_source']);
+  assert.equal(byUuid[review.settings.items[1].source_uuid].settings.url, 'http://localhost:3777/overlay/pp-1');
+  const brb = scenes.find((s) => s.name === 'Be Right Back');
+  assert.equal(byUuid[brb.settings.items[0].source_uuid].settings.url, 'http://localhost:3777/overlay/pp-1/brb');
+  for (const s of scenes) for (const i of s.settings.items) assert.ok(byUuid[i.source_uuid], 'every item points at a real source');
+});
+
 
 const tmp = () => fs.mkdtempSync(path.join(os.tmpdir(), 'tlm-'));
 
@@ -24,16 +41,21 @@ test('normalize applies defaults and strips bad input', () => {
 test('PLZ Petey example is valid once a handle is set', () => {
   const raw = JSON.parse(fs.readFileSync(new URL('../examples/plz-petey.json', import.meta.url)));
   raw.tiktok.username = 'plzpetey';
+  raw.submissions.url = 'https://nero.fan/plzpetey';
   const c = normalize(raw);
   assert.deepEqual(validate(c), []);
   assert.equal(c.stream.format, 'review');
-  assert.equal(c.rules.queue.enabled, true);
+  assert.equal(c.submissions.platform, 'nero');
+  assert.equal(c.submissions.label, 'nero.fan/plzpetey');
+  assert.equal(c.brand.theme, 'chrome-crown');
   assert.equal(c.brand.logoUrl, '/brands/plz-petey.png');
   const pack = musePromptPack(c);
   assert.ok(pack.some((p) => p.id === 'review-framework'));
   assert.match(pack[0].prompt, /PLZ Petey/);
-  assert.match(pack[0].prompt, /!submit/);
-  assert.match(checklistMarkdown({ ...c, id: 'p' }, 'http://x'), /skip the line/);
+  assert.match(pack[0].prompt, /nero\.fan\/plzpetey/);
+  assert.match(checklistMarkdown({ ...c, id: 'p' }, 'http://x'), /nero\.fan\/plzpetey/);
+  const reply = evaluate({ type: 'chat', user: { uniqueId: 'a', nickname: 'Ann' }, comment: 'how do i send my song' }, c, createState());
+  assert.match(reply[0].text, /Ann, submit your song at nero\.fan\/plzpetey/);
 });
 
 test('parseAutoReplies handles numbering, bullets, quotes and junk lines', () => {

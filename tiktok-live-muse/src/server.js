@@ -12,6 +12,8 @@ import { LiveBot } from './bot.js';
 import { log } from './logger.js';
 import { SubmissionQueue } from './queue.js';
 import { render } from './rules.js';
+import QRCode from 'qrcode';
+import { obsSceneCollection, SCENES } from './obs.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PUBLIC = path.join(__dirname, '..', 'public');
@@ -89,6 +91,27 @@ export function createApp(options = {}) {
   // ---- static + overlay
   app.use(express.static(PUBLIC, { index: 'index.html' }));
   app.get('/overlay/:id', (req, res) => res.sendFile(path.join(PUBLIC, 'overlay.html')));
+  app.get('/overlay/:id/:scene', (req, res) => {
+    if (!SCENES.some((s) => s.key === req.params.scene)) return res.status(404).send('unknown scene');
+    res.sendFile(path.join(PUBLIC, 'overlay.html'));
+  });
+
+  // Public (OBS can't send headers): QR code pointing at the customer's submission page.
+  app.get('/api/customers/:id/qr.svg', async (req, res, next) => {
+    try {
+      const cfg = load(req.params.id);
+      const url = cfg.submissions.url || (cfg.tiktok.username ? `https://www.tiktok.com/@${cfg.tiktok.username}` : '');
+      if (!url) return res.status(404).end();
+      const svg = await QRCode.toString(url, { type: 'svg', margin: 1, errorCorrectionLevel: 'M', color: { dark: '#0b0d12', light: '#ffffff' } });
+      res.type('image/svg+xml').set('cache-control', 'max-age=300').send(svg);
+    } catch (err) { next(err); }
+  });
+
+  // One-click OBS: Scene Collection → Import this file.
+  app.get('/api/customers/:id/obs-scenes.json', auth, (req, res) => {
+    const cfg = load(req.params.id);
+    res.set('content-disposition', `attachment; filename="${cfg.id}-obs-scenes.json"`).json(obsSceneCollection(cfg, baseUrl(req)));
+  });
 
   // ---- API
   app.get('/api/health', (req, res) => res.json({ ok: true, bots: bots.size, authRequired: !!adminToken }));
@@ -130,7 +153,7 @@ export function createApp(options = {}) {
   app.post('/api/customers/:id/muse/import', auth, (req, res) => {
     const cfg = load(req.params.id);
     const parsed = parseAutoReplies(req.body?.text);
-    if (!parsed.length) return res.status(400).json({ error: 'No lines in "keywords => reply" format found. Re-run Muse prompt #3 and paste only its output.' });
+    if (!parsed.length) return res.status(400).json({ error: 'No lines in "keywords => reply" format found. Re-run prompt #3 and paste only its output.' });
     cfg.rules.keywords = req.body?.mode === 'append' ? [...cfg.rules.keywords, ...parsed].slice(0, 50) : parsed;
     const saved = store.save(normalize(cfg));
     if (bots.has(saved.id)) startBot(saved);
@@ -180,6 +203,21 @@ export function createApp(options = {}) {
     broadcast(req.params.id, 'queue', q.view());
     res.json(q.view());
   });
+  app.post('/api/customers/:id/queue/now', auth, (req, res) => {
+    const cfg = load(req.params.id);
+    const q = getQueue(cfg.id);
+    q.setNow({ nickname: String(req.body?.nickname || '').trim(), text: String(req.body?.text || '').trim() });
+    broadcast(cfg.id, 'queue', q.view());
+    res.json(q.view());
+  });
+  // Big score stamp on the overlay, e.g. 8.5/10.
+  app.post('/api/customers/:id/score', auth, (req, res) => {
+    const cfg = load(req.params.id);
+    const score = Math.round(Math.min(10, Math.max(0, Number(req.body?.score))) * 2) / 2;
+    if (!Number.isFinite(Number(req.body?.score))) return res.status(400).json({ error: 'score 0-10 required' });
+    broadcast(cfg.id, 'score', { score, nowPlaying: getQueue(cfg.id).nowPlaying });
+    res.json({ score });
+  });
   app.post('/api/customers/:id/queue/clear', auth, (req, res) => {
     const q = getQueue(load(req.params.id).id);
     q.clear();
@@ -195,8 +233,8 @@ export function createApp(options = {}) {
     const client = { res, full: tokenOk(req) };
     if (!streams.has(cfg.id)) streams.set(cfg.id, new Set());
     streams.get(cfg.id).add(client);
-    res.write(`event: config\ndata: ${JSON.stringify({ tts: cfg.output.tts, overlay: cfg.output.overlay, brand: cfg.brand, queueEnabled: cfg.rules.queue.enabled, command: cfg.rules.queue.command })}\n\n`);
-    if (cfg.rules.queue.enabled) res.write(`event: queue\ndata: ${JSON.stringify(getQueue(cfg.id).view())}\n\n`);
+    res.write(`event: config\ndata: ${JSON.stringify({ tts: cfg.output.tts, overlay: cfg.output.overlay, brand: cfg.brand, name: cfg.brand.showName || cfg.business.name, submissions: cfg.submissions, queueEnabled: cfg.rules.queue.enabled, command: cfg.rules.queue.command, tiktok: cfg.tiktok.username })}\n\n`);
+    res.write(`event: queue\ndata: ${JSON.stringify(getQueue(cfg.id).view())}\n\n`);
     res.write(`event: status\ndata: ${JSON.stringify({ status: bots.get(cfg.id)?.status || 'stopped' })}\n\n`);
     const ping = setInterval(() => res.write(': ping\n\n'), 25_000);
     req.on('close', () => { clearInterval(ping); streams.get(cfg.id)?.delete(client); });

@@ -31,3 +31,8 @@ table{width:100%;border-collapse:collapse}td,th{padding:6px;border-bottom:1px so
 pre.prompt{white-space:pre-wrap;background:#0a0c10;border:1px solid var(--line);border-radius:8px;padding:12px;font-size:.85rem;max-height:220px;overflow:auto}
 code{background:#0a0c10;padding:2px 6px;border-radius:4px;word-break:break-all}
 #toast{position:fixed;bottom:20px;right:20px;background:var(--card);border:1px solid var(--accent2);padding:12px 16px;border-radius:8px;max-width:360px}
+
+.scenes{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px}
+.scene{text-align:center}.scene b{display:block;margin:8px 0 6px}
+.thumb{width:180px;height:320px;margin:0 auto;overflow:hidden;border-radius:10px;border:1px solid var(--line);background:#2a2f3a repeating-conic-gradient(#20242c 0 25%,#2a2f3a 0 50%) 0 0/24px 24px}
+.thumb iframe{width:1080px;height:1920px;border:0;transform:scale(.16667);transform-origin:0 0;pointer-events:none}

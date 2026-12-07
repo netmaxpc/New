@@ -16,6 +16,7 @@
   "dependencies": {
     "dotenv": "^16.4.5",
     "express": "^4.21.2",
+    "qrcode": "^1.5.4",
     "tiktok-live-connector": "^2.5.0"
   },
   "license": "UNLICENSED",

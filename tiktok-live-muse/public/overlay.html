@@ -3,97 +3,269 @@
 <head>
 <meta charset="utf-8">
 <title>LIVE Autopilot Overlay</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Permanent+Marker&family=Inter:wght@600;800;900&display=swap" rel="stylesheet">
 <style>
-  /* Transparent background so it sits on top of the camera in OBS / LIVE Studio */
-  html, body { margin: 0; background: transparent; overflow: hidden; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
-  #stack { position: fixed; left: 40px; right: 40px; bottom: 360px; display: flex; flex-direction: column-reverse; gap: 14px; }
-  .alert { align-self: flex-start; max-width: 100%; padding: 18px 26px; border-radius: 18px; font-size: 40px; font-weight: 800; color: #fff;
-           background: rgba(12, 14, 20, .82); border-left: 10px solid #fe2c55; text-shadow: 0 2px 6px rgba(0,0,0,.6);
-           animation: in .35s ease-out, out .5s ease-in forwards; animation-delay: 0s, var(--life, 6s); }
-  .alert.gift { border-left-color: #facc15; font-size: 46px; }
-  .alert.follow, .alert.share { border-left-color: #25f4ee; }
-  .alert.keyword { border-left-color: #a78bfa; font-size: 36px; }
-  .alert.likes { border-left-color: #fe2c55; }
-  @keyframes in { from { transform: translateX(-120%); opacity: 0 } to { transform: none; opacity: 1 } }
-  @keyframes out { to { transform: translateY(20px); opacity: 0 } }
-  :root { --accent: #fe2c55; }
-  .alert { border-left-color: var(--accent); }
-  .alert.queue { border-left-color: #22c55e; font-size: 36px; }
-  #brand { position: fixed; top: 150px; right: 30px; display: none; align-items: center; gap: 14px; }
-  #brand img { width: 170px; height: 170px; border-radius: 50%; object-fit: cover; box-shadow: 0 0 0 5px var(--accent), 0 8px 30px rgba(0,0,0,.6); }
-  #now { position: fixed; top: 340px; left: 30px; right: 30px; display: none; padding: 16px 24px; border-radius: 16px; background: rgba(12,14,20,.85);
-         border: 3px solid var(--accent); color: #fff; font-size: 34px; font-weight: 800; text-shadow: 0 2px 6px rgba(0,0,0,.6); }
-  #now small { display: block; font-size: 22px; font-weight: 600; opacity: .8; letter-spacing: 2px; text-transform: uppercase; }
-  #ticker { position: fixed; bottom: 290px; left: 40px; display: none; padding: 8px 18px; border-radius: 99px; background: var(--accent); color: #fff; font-size: 28px; font-weight: 800; text-shadow: 0 0 6px #000, 0 2px 4px #000; }
-  #conn { position: fixed; top: 8px; right: 8px; width: 10px; height: 10px; border-radius: 50%; background: #ef4444; opacity: .7 }
-  #conn.ok { background: #22c55e; opacity: .35 }
+/* 1080x1920 vertical canvas. Review scene is transparent (sits over the camera); other scenes are full-bleed.
+   Safe zones: TikTok covers ~top 180px (host badge/viewers) and ~bottom 520px (comments) on viewers' phones. */
+:root {
+  --accent: #fe2c55;
+  --chrome: linear-gradient(180deg, #ffffff 0%, #e6e9ee 28%, #8a919c 48%, #f4f6f8 60%, #a6adb7 78%, #eef1f4 100%);
+  --chrome-edge: linear-gradient(135deg, #f7f9fb 0%, #9aa1ab 22%, #f2f4f7 45%, #5f6670 68%, #e3e7ec 85%, #8b929c 100%);
+  --plate: linear-gradient(180deg, rgba(34,38,46,.94), rgba(10,11,15,.94));
+  --display: 'Anton', Impact, 'Arial Narrow', sans-serif;
+  --brush: 'Permanent Marker', 'Segoe Print', cursive;
+  --ui: 'Inter', system-ui, 'Segoe UI', sans-serif;
+}
+html, body { margin: 0; width: 1080px; height: 1920px; overflow: hidden; background: transparent; font-family: var(--ui); color: #fff; }
+body.neon { --chrome: linear-gradient(180deg, #fff, #fff); --chrome-edge: linear-gradient(135deg, var(--accent), var(--accent)); }
+
+.chrome-text { background: var(--chrome); -webkit-background-clip: text; background-clip: text; color: transparent;
+  filter: drop-shadow(0 3px 0 rgba(0,0,0,.55)) drop-shadow(0 10px 18px rgba(0,0,0,.55)); }
+.frame { background: var(--chrome-edge); padding: 5px; border-radius: 26px; box-shadow: 0 18px 40px rgba(0,0,0,.55); }
+.frame > .in { background: var(--plate); border-radius: 21px; }
+.hidden { display: none !important; }
+
+/* ---------- full-bleed scene background: spinning vinyl + spotlight ---------- */
+#bg { position: fixed; inset: 0; display: none; background:
+  radial-gradient(ellipse 70% 45% at 50% 30%, rgba(255,255,255,.10), transparent 70%),
+  radial-gradient(ellipse at 50% 120%, #1a2440 0%, transparent 55%), #07080b; }
+#bg .vinyl { position: absolute; left: 50%; top: 640px; width: 1500px; height: 1500px; margin-left: -750px; border-radius: 50%;
+  background:
+    radial-gradient(circle, #0b0c0f 0 9%, #c9ced6 9.2% 9.6%, #15171c 9.8% 15%, transparent 15.2%),
+    conic-gradient(from 0deg, rgba(255,255,255,0) 0deg, rgba(255,255,255,.16) 30deg, rgba(255,255,255,0) 70deg, rgba(255,255,255,0) 180deg, rgba(255,255,255,.12) 215deg, rgba(255,255,255,0) 250deg),
+    repeating-radial-gradient(circle, #121317 0 3px, #1c1e23 3.5px 5px);
+  box-shadow: 0 0 0 10px #2b2f36, 0 0 0 14px #9aa1ab, 0 40px 120px rgba(0,0,0,.9); animation: spin 14s linear infinite; opacity: .85; }
+@keyframes spin { to { transform: rotate(360deg); } }
+body.full #bg { display: block; }
+
+.crown { width: 150px; height: 104px; display: block; margin: 0 auto; filter: drop-shadow(0 6px 10px rgba(0,0,0,.6)); }
+
+/* ---------- REVIEW scene (transparent, over camera) ---------- */
+#review { position: fixed; inset: 0; }
+#logo { position: absolute; top: 190px; right: 34px; width: 210px; height: 210px; border-radius: 50%; object-fit: cover;
+  box-shadow: 0 0 0 6px #d9dee5, 0 0 0 9px #5f6670, 0 14px 40px rgba(0,0,0,.7); }
+#nowplate { position: absolute; top: 200px; left: 34px; right: 270px; }
+#nowplate .in { padding: 18px 26px 22px; }
+.eyebrow { font: 800 24px/1 var(--ui); letter-spacing: 6px; text-transform: uppercase; color: #cfd5dd; }
+.eyebrow .dot { display: inline-block; width: 14px; height: 14px; border-radius: 50%; background: var(--accent); margin-right: 10px; box-shadow: 0 0 12px var(--accent); animation: blink 1.4s infinite; }
+@keyframes blink { 50% { opacity: .35; } }
+#nowArtist { font: 400 64px/1.1 var(--display); text-transform: uppercase; margin-top: 10px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#nowSong { font: 600 32px/1.2 var(--ui); color: #e9ecf1; margin-top: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+#cta { position: absolute; right: 34px; top: 1010px; width: 330px; }
+#cta .in { padding: 18px; text-align: center; }
+#cta .title { font: 400 40px/1 var(--display); letter-spacing: 1px; }
+#cta img { width: 230px; height: 230px; background: #fff; border-radius: 14px; padding: 10px; margin: 14px auto 10px; display: block; box-sizing: border-box; }
+#cta .link { font: 800 26px/1.2 var(--ui); color: #fff; word-break: break-all; }
+#cta .tiers { font: 600 20px/1.3 var(--ui); color: #c7cdd6; margin-top: 6px; }
+
+#tagline { position: absolute; left: 30px; right: 390px; bottom: 520px; text-align: center; font: 400 50px/1.15 var(--brush); transform: rotate(-3deg); }
+
+#stack { position: absolute; left: 34px; right: 400px; top: 1010px; display: flex; flex-direction: column; gap: 14px; }
+.alert { padding: 4px; border-radius: 20px; background: var(--chrome-edge); animation: in .4s cubic-bezier(.2,1.4,.4,1), out .5s ease-in forwards; animation-delay: 0s, var(--life, 6s); }
+.alert > div { background: var(--plate); border-radius: 16px; padding: 16px 22px; font: 800 34px/1.2 var(--ui); text-shadow: 0 2px 6px #000; }
+.alert.gift { background: linear-gradient(135deg, #fff6c9, #c9a13a 35%, #fff1b0 55%, #8a6a14 80%, #f3dd8a); }
+.alert.gift > div { font-size: 38px; background: linear-gradient(180deg, rgba(60,48,12,.95), rgba(18,14,4,.95)); }
+@keyframes in { from { transform: translateX(-115%) scale(.9); opacity: 0 } to { transform: none; opacity: 1 } }
+@keyframes out { to { transform: translateY(16px); opacity: 0 } }
+
+/* score stamp */
+#score { position: absolute; left: 50%; top: 540px; width: 400px; height: 400px; margin-left: -200px; border-radius: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  background: radial-gradient(circle at 35% 30%, #3a404a, #0c0e12 70%); box-shadow: 0 0 0 10px #e6e9ee, 0 0 0 16px #5f6670, 0 0 0 20px #d9dee5, 0 30px 80px rgba(0,0,0,.8); }
+#score.show { animation: stamp .55s cubic-bezier(.2,1.6,.4,1); }
+@keyframes stamp { from { transform: scale(2.4) rotate(-14deg); opacity: 0 } to { transform: none; opacity: 1 } }
+#score .num { font: 400 180px/0.9 var(--display); }
+#score .of { font: 800 34px/1 var(--ui); letter-spacing: 4px; color: #cfd5dd; }
+#score .label { position: absolute; top: -84px; font: 400 48px/1 var(--display); letter-spacing: 2px; white-space: nowrap; }
+
+/* ---------- FULL scenes: starting / brb / ending ---------- */
+#full { position: fixed; inset: 0; display: none; flex-direction: column; align-items: center; text-align: center; }
+body.full #full { display: flex; }
+#fullLogo { width: 330px; height: 330px; border-radius: 50%; object-fit: cover; margin-top: 150px;
+  box-shadow: 0 0 0 8px #e6e9ee, 0 0 0 13px #5f6670, 0 0 0 17px #d9dee5, 0 30px 90px rgba(0,0,0,.9); }
+#fullName { font: 400 110px/1.05 var(--display); margin-top: 40px; letter-spacing: 2px; text-transform: uppercase; }
+#fullHead { font: 400 150px/1 var(--display); margin-top: 20px; text-transform: uppercase; }
+#fullSub { font: 800 36px/1.3 var(--ui); color: #d9dee5; margin-top: 18px; letter-spacing: 3px; text-transform: uppercase; }
+#countdown { font: 400 130px/1 var(--display); margin-top: 18px; }
+#fullCta { margin-top: 40px; width: 860px; }
+#fullCta .in { display: flex; align-items: center; gap: 30px; padding: 26px 30px; text-align: left; }
+#fullCta img { width: 260px; height: 260px; background: #fff; border-radius: 16px; padding: 12px; box-sizing: border-box; flex: none; }
+#fullCta .t1 { font: 400 62px/1.05 var(--display); }
+#fullCta .t2 { font: 800 34px/1.25 var(--ui); margin-top: 12px; word-break: break-all; }
+#fullCta .t3 { font: 600 24px/1.3 var(--ui); color: #c7cdd6; margin-top: 10px; }
+#fullTag { position: absolute; bottom: 120px; left: 0; right: 0; font: 400 62px/1.15 var(--brush); transform: rotate(-3deg); }
+
+#conn { position: fixed; top: 6px; right: 6px; width: 10px; height: 10px; border-radius: 50%; background: #ef4444; opacity: .7; z-index: 9; }
+#conn.ok { background: #22c55e; opacity: .3; }
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <linearGradient id="chromeG" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff"/><stop offset=".3" stop-color="#e3e7ec"/><stop offset=".5" stop-color="#7f8691"/>
+      <stop offset=".62" stop-color="#f4f6f8"/><stop offset="1" stop-color="#9aa1ab"/>
+    </linearGradient>
+    <symbol id="crownSym" viewBox="-4 -4 158 112">
+      <path d="M10 88 L4 26 L40 52 L75 6 L110 52 L146 26 L140 88 Z" fill="url(#chromeG)" stroke="#2b2f36" stroke-width="3" stroke-linejoin="round"/>
+      <rect x="10" y="86" width="130" height="16" rx="4" fill="url(#chromeG)" stroke="#2b2f36" stroke-width="3"/>
+      <circle cx="4" cy="24" r="7" fill="url(#chromeG)" stroke="#2b2f36" stroke-width="2"/><circle cx="75" cy="6" r="7" fill="url(#chromeG)" stroke="#2b2f36" stroke-width="2"/>
+      <circle cx="146" cy="24" r="7" fill="url(#chromeG)" stroke="#2b2f36" stroke-width="2"/>
+      <path d="M75 50 l7 12 -7 12 -7 -12z" fill="#1f3a8a" stroke="#d9dee5" stroke-width="2"/>
+      <circle cx="40" cy="70" r="5" fill="#d9dee5"/><circle cx="110" cy="70" r="5" fill="#d9dee5"/>
+    </symbol>
+  </defs>
+</svg>
 <div id="conn" title="overlay connection"></div>
-<div id="brand"><img alt=""></div>
-<div id="now"><small>Now reviewing</small><span></span></div>
-<div id="ticker"></div>
-<div id="stack"></div>
-<script>
-  const id = location.pathname.split('/').filter(Boolean).pop();
-  const stack = document.getElementById('stack');
-  const conn = document.getElementById('conn');
-  let tts = false;
-  const queue = [];
-  let speaking = false;
-  const MAX = 4;
+<div id="bg"><div class="vinyl"></div></div>
 
-  function show(a) {
+<!-- REVIEW scene -->
+<div id="review" class="hidden">
+  <img id="logo" class="hidden" alt="" onerror="this.remove()">
+  <div id="nowplate" class="frame hidden"><div class="in">
+    <div class="eyebrow"><span class="dot"></span>Now Reviewing</div>
+    <div id="nowArtist" class="chrome-text"></div>
+    <div id="nowSong"></div>
+  </div></div>
+  <div id="stack"></div>
+  <div id="cta" class="frame hidden"><div class="in">
+    <svg class="crown" style="width:90px;height:62px"><use href="#crownSym"/></svg>
+    <div class="title chrome-text">SUBMIT YOUR SONG</div>
+    <img id="qr" alt="">
+    <div class="link" id="ctaLink"></div>
+    <div class="tiers" id="ctaTiers"></div>
+  </div></div>
+  <div id="score" class="hidden"><div class="num chrome-text" id="scoreNum">0</div><div class="of">OUT OF 10</div><div class="label chrome-text" id="scoreLabel"></div></div>
+  <div id="tagline" class="chrome-text"></div>
+</div>
+
+<!-- STARTING / BRB / ENDING scenes -->
+<div id="full">
+  <img id="fullLogo" class="hidden" alt="" onerror="this.remove();document.getElementById('fullCrown').classList.remove('hidden')">
+  <svg id="fullCrown" class="crown hidden" style="margin-top:150px"><use href="#crownSym"/></svg>
+  <div id="fullName" class="chrome-text"></div>
+  <div id="fullHead" class="chrome-text"></div>
+  <div id="countdown" class="chrome-text hidden"></div>
+  <div id="fullSub"></div>
+  <div id="fullCta" class="frame hidden"><div class="in">
+    <img id="fullQr" alt="">
+    <div><div class="t1 chrome-text" id="fullCtaT1">SUBMIT YOUR SONG</div><div class="t2" id="fullCtaLink"></div><div class="t3" id="fullCtaTiers"></div></div>
+  </div></div>
+  <div id="fullTag" class="chrome-text"></div>
+</div>
+
+<script>
+  const parts = location.pathname.split('/').filter(Boolean); // ['overlay', id, scene?]
+  const id = parts[1];
+  const scene = parts[2] || 'review';
+  const params = new URLSearchParams(location.search);
+  const $ = (s) => document.getElementById(s);
+  const show = (el, on = true) => el.classList.toggle('hidden', !on);
+  let tts = false;
+
+  const LABELS = [[9.5, 'CERTIFIED HEAT'], [8.5, 'MOVEMENT APPROVED'], [7, 'SOLID - KEEP GOING'], [5, 'ALMOST THERE'], [0, 'BACK TO THE LAB']];
+
+  function applyConfig(c) {
+    document.body.className = (c.brand?.theme || 'neon') + (scene === 'review' ? '' : ' full');
+    if (c.brand?.accent) document.documentElement.style.setProperty('--accent', c.brand.accent);
+    const logo = c.brand?.logoUrl;
+    const sub = c.submissions || {};
+    const qrSrc = `/api/customers/${id}/qr.svg`;
+    const link = sub.url ? (sub.label || sub.url) : '';
+    const tiers = sub.tiers || (sub.platform === 'nero' ? 'Free line or skip the line on Nero' : sub.platform === 'muse' ? 'Skip the line on Muse' : '');
+
+    if (scene === 'review') {
+      show($('review'));
+      if (logo) { $('logo').src = logo; show($('logo')); }
+      $('tagline').textContent = c.brand?.tagline || '';
+      if (sub.url) { $('qr').src = qrSrc; $('ctaLink').textContent = link; $('ctaTiers').textContent = tiers; show($('cta')); }
+      return;
+    }
+    if (logo) { $('fullLogo').src = logo; show($('fullLogo')); } else show($('fullCrown'));
+    $('fullName').textContent = c.name || '';
+    $('fullTag').textContent = c.brand?.tagline || '';
+    if (sub.url) { $('fullQr').src = qrSrc; $('fullCtaLink').textContent = link; $('fullCtaTiers').textContent = tiers; show($('fullCta')); }
+    if (scene === 'starting') {
+      $('fullHead').textContent = 'Starting Soon';
+      $('fullSub').textContent = 'Queue is open - get your song in first';
+      startCountdown(Number(params.get('min')) || 5);
+    } else if (scene === 'brb') {
+      $('fullHead').textContent = 'Be Right Back';
+      $('fullSub').textContent = 'Queue still open - keep them coming';
+    } else if (scene === 'ending') {
+      $('fullHead').textContent = 'Thanks For Pulling Up';
+      $('fullSub').textContent = c.tiktok ? `Follow @${c.tiktok} - next session soon` : 'Next session soon';
+      $('fullCtaT1').textContent = 'GET IN NEXT SESSION';
+    }
+  }
+
+  function startCountdown(min) {
+    const end = Date.now() + min * 60000;
+    show($('countdown'));
+    const tick = () => {
+      const s = Math.max(0, Math.round((end - Date.now()) / 1000));
+      $('countdown').textContent = s ? `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}` : 'GOING LIVE';
+      if (s) setTimeout(tick, 1000);
+    };
+    tick();
+  }
+
+  function setNow(q) {
+    if (scene !== 'review') return;
+    const n = q && q.nowPlaying;
+    show($('nowplate'), !!n);
+    if (n) { $('nowArtist').textContent = n.nickname; $('nowSong').textContent = n.text || ''; }
+  }
+
+  let scoreTimer;
+  function stampScore(s) {
+    if (scene !== 'review') return;
+    const el = $('score');
+    $('scoreNum').textContent = Number.isInteger(s.score) ? s.score : s.score.toFixed(1);
+    $('scoreLabel').textContent = (LABELS.find(([min]) => s.score >= min) || LABELS[LABELS.length - 1])[1];
+    el.classList.remove('show', 'hidden'); void el.offsetWidth; el.classList.add('show');
+    clearTimeout(scoreTimer); scoreTimer = setTimeout(() => show(el, false), 7000);
+  }
+
+  function alertBox(a) {
+    if (scene !== 'review') return;
     const el = document.createElement('div');
     el.className = `alert ${a.kind || ''}`;
-    el.textContent = a.text;
+    const inner = document.createElement('div'); inner.textContent = a.text; el.appendChild(inner);
     const life = a.kind === 'gift' ? 8 : 6;
     el.style.setProperty('--life', `${life}s`);
+    const stack = $('stack');
     stack.prepend(el);
-    while (stack.children.length > MAX) stack.lastChild.remove();
+    while (stack.children.length > 3) stack.lastChild.remove();
     setTimeout(() => el.remove(), (life + 0.6) * 1000);
   }
 
+  const speechQ = []; let speaking = false;
   function speak(text) {
     if (!('speechSynthesis' in window)) return;
-    queue.push(text.replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu, ''));
-    if (queue.length > 3) queue.splice(0, queue.length - 3); // never fall far behind the stream
+    speechQ.push(text.replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu, ''));
+    if (speechQ.length > 3) speechQ.splice(0, speechQ.length - 3);
     const next = () => {
-      if (speaking || !queue.length) return;
+      if (speaking || !speechQ.length) return;
       speaking = true;
-      const u = new SpeechSynthesisUtterance(queue.shift());
-      u.rate = 1.05;
-      u.onend = u.onerror = () => { speaking = false; next(); };
+      const u = new SpeechSynthesisUtterance(speechQ.shift());
+      u.rate = 1.05; u.onend = u.onerror = () => { speaking = false; next(); };
       speechSynthesis.speak(u);
     };
     next();
   }
 
-  // EventSource reconnects automatically if the server restarts.
+  // EventSource reconnects by itself if the server restarts.
   const es = new EventSource(`/api/customers/${id}/stream`);
-  es.onopen = () => conn.className = 'ok';
-  es.onerror = () => conn.className = '';
-  let command = '!submit';
-  es.addEventListener('config', (e) => {
-    const c = JSON.parse(e.data);
-    tts = !!c.tts;
-    command = c.command || command;
-    if (c.brand?.accent) document.documentElement.style.setProperty('--accent', c.brand.accent);
-    if (c.brand?.logoUrl) { const b = document.getElementById('brand'); b.querySelector('img').src = c.brand.logoUrl; b.style.display = 'flex'; }
-  });
-  es.addEventListener('queue', (e) => {
-    const q = JSON.parse(e.data);
-    const now = document.getElementById('now');
-    if (q.nowPlaying) { now.querySelector('span').textContent = `${q.nowPlaying.nickname}${q.nowPlaying.text ? ' — ' + q.nowPlaying.text : ''}`; now.style.display = 'block'; }
-    else now.style.display = 'none';
-    const t = document.getElementById('ticker');
-    t.textContent = `Type ${command} artist - song · ${q.items.length} in queue`;
-    t.style.display = 'block';
-  });
+  es.onopen = () => ($('conn').className = 'ok');
+  es.onerror = () => ($('conn').className = '');
+  es.addEventListener('config', (e) => { const c = JSON.parse(e.data); tts = !!c.tts; applyConfig(c); });
+  es.addEventListener('queue', (e) => setNow(JSON.parse(e.data)));
+  es.addEventListener('score', (e) => stampScore(JSON.parse(e.data)));
   es.addEventListener('action', (e) => {
     const a = JSON.parse(e.data);
-    if (a.type === 'overlay') show(a);
+    if (a.type === 'overlay') alertBox(a);
     if (a.type === 'tts' || (a.kind === 'test' && tts)) speak(a.text);
   });
 </script>

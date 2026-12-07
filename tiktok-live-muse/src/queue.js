@@ -58,6 +58,14 @@ export class SubmissionQueue {
     return top;
   }
 
+  // For hosts whose queue lives on Nero/Muse: just put the current song on screen.
+  setNow({ nickname, text }) {
+    if (this.nowPlaying) this.history.push({ ...this.nowPlaying, doneAt: new Date().toISOString() });
+    this.nowPlaying = nickname ? { id: crypto.randomBytes(4).toString('hex'), uniqueId: '', nickname: String(nickname).slice(0, 60), text: String(text || '').slice(0, 120), link: '', boost: 0, addedAt: new Date().toISOString() } : null;
+    this.persist();
+    return this.nowPlaying;
+  }
+
   remove(id) {
     const before = this.items.length;
     this.items = this.items.filter((x) => x.id !== id);
