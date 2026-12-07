@@ -6,7 +6,7 @@
     "audience": "Independent Midwest rappers, singers and producers looking for real feedback and exposure, plus hip-hop fans who love discovering new music",
     "tone": "real, hype, honest, respectful, Midwest movement energy (PLZ ENT: Play, Connect, Create)",
     "cta": "Follow PLZ Petey and drop your song in the queue",
-    "faqs": "How do I submit? Go to the Nero link on screen (QR code).\nHow do I get reviewed faster? Skip, Super Skip or Throne on Nero.\nIs it free? There is a free line; skips are paid on Nero.\nWhen is the next review stream? See the schedule in the bio."
+    "faqs": "How do I submit? Type !submit artist - song in chat.\nHow do I get reviewed faster? A 99+ diamond gift skips the line.\nIs it free? Yes, the queue is free; gifts only move you up.\nWhen is the next review stream? See the schedule in the bio."
   },
   "tiktok": {
     "username": "Plz_petey",
@@ -51,7 +51,7 @@
       "bigGiftDiamonds": 199
     },
     "queue": {
-      "enabled": false,
+      "enabled": true,
       "command": "!submit",
       "maxPerUser": 1,
       "skipDiamonds": 99,
@@ -61,17 +61,17 @@
     "keywords": [
       {
         "match": "submit, how do i send, send my song, review my song, drop my song, link, nero",
-        "reply": "{nickname}, submit your song at {submit} 🎧 (QR on screen)",
+        "reply": "{nickname}, to get reviewed: {submit} 🎧",
         "cooldownSec": 20
       },
       {
         "match": "skip, faster, line, next up, throne",
-        "reply": "{nickname}, skip the line on {submit} 🚀",
+        "reply": "{nickname}, a 99+ diamond gift skips the line 🚀",
         "cooldownSec": 30
       },
       {
         "match": "free, cost, pay, price",
-        "reply": "{nickname}, there's a free line + paid skips at {submit} 👑",
+        "reply": "{nickname}, submitting is free — gifts just move you up 👑",
         "cooldownSec": 30
       },
       {
@@ -101,8 +101,8 @@
   },
   "autoStart": true,
   "submissions": {
-    "platform": "nero",
+    "platform": "none",
     "url": "",
-    "tiers": "Free line · Skip · Super Skip · Throne"
+    "tiers": ""
   }
 }

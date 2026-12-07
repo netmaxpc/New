@@ -41,7 +41,7 @@ test('normalize applies defaults and strips bad input', () => {
 test('PLZ Petey example is valid once a handle is set', () => {
   const raw = JSON.parse(fs.readFileSync(new URL('../examples/plz-petey.json', import.meta.url)));
   raw.tiktok.username = 'plzpetey';
-  raw.submissions.url = 'https://nero.fan/plzpetey';
+  raw.submissions = { platform: 'nero', url: 'https://nero.fan/plzpetey', tiers: 'Free line · Skip' };
   const c = normalize(raw);
   assert.deepEqual(validate(c), []);
   assert.equal(c.stream.format, 'review');
@@ -55,7 +55,11 @@ test('PLZ Petey example is valid once a handle is set', () => {
   assert.match(pack[0].prompt, /nero\.fan\/plzpetey/);
   assert.match(checklistMarkdown({ ...c, id: 'p' }, 'http://x'), /nero\.fan\/plzpetey/);
   const reply = evaluate({ type: 'chat', user: { uniqueId: 'a', nickname: 'Ann' }, comment: 'how do i send my song' }, c, createState());
-  assert.match(reply[0].text, /Ann, submit your song at nero\.fan\/plzpetey/);
+  assert.match(reply[0].text, /Ann, to get reviewed: nero\.fan\/plzpetey/);
+  // Before Nero exists: the same reply points at the free chat queue
+  const noNero = normalize({ ...raw, submissions: {} });
+  const r2 = evaluate({ type: 'chat', user: { uniqueId: 'a', nickname: 'Ann' }, comment: 'how do i send my song' }, noNero, createState());
+  assert.match(r2[0].text, /type !submit artist - song/);
 });
 
 test('parseAutoReplies handles numbering, bullets, quotes and junk lines', () => {
